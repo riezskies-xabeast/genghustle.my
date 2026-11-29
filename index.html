@@ -587,35 +587,11 @@
 
                 <!-- RIGHT COLUMN -->
                 <div class="lg:col-span-5 space-y-6">
-                    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                                <i data-lucide="image" class="w-5 h-5 text-emerald-600"></i> Promotional Hero Banner
-                            </h3>
-                            <button type="button" id="removeBannerBtn" class="touch-target text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 rounded-xl transition-colors">
-                                Remove Banner
-                            </button>
-                        </div>
-
-                        <div class="banner-aspect-frame relative rounded-xl overflow-hidden bg-slate-900 border border-slate-200 flex items-center justify-center">
-                            <img id="dashPosterPreview" src="" alt="Banner Preview" class="banner-full-display hidden">
-                            <span id="dashNoBannerText" class="text-xs text-slate-400 font-medium px-4 text-center">No active promotional banner</span>
-                        </div>
-
-                        <input type="file" id="posterFileInput" accept="image/png,image/jpeg,image/webp" class="hidden">
-
-                        <button type="button" id="posterUploadTrigger" class="w-full border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-emerald-500 hover:bg-emerald-50/30 transition-all cursor-pointer">
-                            <i data-lucide="upload-cloud" class="w-6 h-6 mx-auto text-emerald-600 mb-1"></i>
-                            <span class="block text-xs font-bold text-slate-700">Upload / Replace Hero Banner (1335 × 346 px)</span>
-                            <span class="block text-[11px] text-slate-400">Appears in the homepage hero carousel</span>
-                        </button>
-                    </div>
-
                     <div class="bg-rose-50/60 rounded-2xl border border-rose-200 p-5 space-y-3">
                         <h4 class="text-sm font-bold text-rose-900 flex items-center gap-1.5">
                             <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i> Danger Zone
                         </h4>
-                        <p class="text-xs text-rose-700/80">Permanently delete your studentpreneur account, all products, and promotional banners.</p>
+                        <p class="text-xs text-rose-700/80">Permanently delete your studentpreneur account and all products.</p>
                         <button type="button" id="dashSelfDeleteBtn" class="touch-target w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl transition-all shadow-sm">
                             Delete Account Permanently
                         </button>
@@ -708,21 +684,6 @@
                 </form>
 
                 <div id="adminContactsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-            </div>
-
-            <!-- ADMIN HERO BANNERS -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Global Hero Carousel Banners</h3>
-                        <p class="text-xs text-slate-500">Upload official campus announcements or manage user promotional banners</p>
-                    </div>
-                    <input type="file" id="adminBannerInput" accept="image/png,image/jpeg,image/webp" class="hidden">
-                    <button type="button" id="adminBannerUploadBtn" class="touch-target px-4 bg-slate-900 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-colors self-start">
-                        + Upload Admin Hero Banner
-                    </button>
-                </div>
-                <div id="adminBannersList" class="grid sm:grid-cols-2 md:grid-cols-3 gap-4 pt-2"></div>
             </div>
 
             <!-- REGISTERED ACCOUNTS TABLE -->
@@ -823,32 +784,32 @@
     <div id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[92dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl transition-all">
             <div class="overflow-y-auto flex-1 overscroll-contain">
-                <div class="relative bg-slate-900">
-                    <img id="modalCoverImg" src="" alt="Business Poster" class="w-full h-52 sm:h-64 object-contain bg-slate-900 cursor-zoom-in" data-lightbox-src>
-                    <button type="button" data-close-modal="detailModal" aria-label="Close modal" class="touch-target absolute top-3 right-3 bg-slate-900/70 text-white rounded-full flex items-center justify-center hover:bg-slate-900 transition-colors">
+                <!-- Unified Shop Header with Enlarged Logo -->
+                <div class="relative bg-gradient-to-b from-slate-50/90 to-white border-b border-slate-100 p-4 sm:p-6 pr-14 sm:pr-16">
+                    <button type="button" data-close-modal="detailModal" aria-label="Close modal" class="touch-target absolute top-3 right-3 sm:top-4 sm:right-4 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 rounded-full flex items-center justify-center transition-colors">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
-                    <div class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur px-3 py-1 rounded-full text-white text-xs font-bold flex items-center gap-2 pointer-events-none">
-                        <span id="modalStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <span id="modalStatusText">Available</span>
+
+                    <div class="flex items-start gap-3.5 sm:gap-5">
+                        <button type="button" id="modalLogoBtn" data-lightbox-src="" data-lightbox-caption="" aria-label="Enlarge shop logo" class="w-[84px] h-[84px] sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-slate-200 bg-white p-2 shadow-sm flex-shrink-0 flex items-center justify-center cursor-zoom-in hover:border-emerald-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <img id="modalLogoImg" src="" alt="Store Logo" class="w-full h-full object-contain">
+                        </button>
+
+                        <div class="min-w-0 flex-1 pt-0.5 space-y-1.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span id="modalCategoryTag" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-md">Category</span>
+                                <span id="modalStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-sm">
+                                    <span id="modalStatusDot" class="w-2 h-2 rounded-full bg-white"></span>
+                                    <span id="modalStatusText">Available</span>
+                                </span>
+                            </div>
+                            <h2 id="modalTitle" class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug break-words">Business Name</h2>
+                            <p id="modalBlock" class="text-xs text-slate-500 flex items-center gap-1.5 font-semibold"></p>
+                        </div>
                     </div>
-                    <span class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur px-2.5 py-1 rounded-full text-white/90 text-[10px] font-semibold flex items-center gap-1 pointer-events-none">
-                        <i data-lucide="zoom-in" class="w-3 h-3"></i> Tap to enlarge
-                    </span>
                 </div>
 
                 <div class="p-4 sm:p-6 space-y-5">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <span id="modalCategoryTag" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-md">Category</span>
-                            <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-1 break-words">Business Name</h2>
-                            <p id="modalBlock" class="text-xs text-slate-500 flex items-center gap-1 mt-1 font-semibold"></p>
-                        </div>
-                        <div class="w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 flex-shrink-0 bg-white p-1">
-                            <img id="modalLogoImg" src="" alt="Store Logo" class="w-full h-full object-contain">
-                        </div>
-                    </div>
-
                     <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 flex items-center gap-3">
                         <div class="p-2.5 bg-white rounded-xl text-slate-600 shadow-sm flex-shrink-0">
                             <i data-lucide="calendar" class="w-5 h-5"></i>
@@ -1955,6 +1916,7 @@
                 const isAvailable = item.status === "Available";
                 const prods = item.products || [];
                 const firstProd = prods[0];
+                const hasProductImg = Boolean(firstProd?.image);
                 const coverImg = sanitizeImageUrl(item.poster || firstProd?.image || item.logo, DEFAULT_LOGO);
                 const logoImg = sanitizeImageUrl(item.logo, coverImg);
 
@@ -1971,11 +1933,13 @@
                     : `${prods.length} ${prods.length === 1 ? "Product" : "Products"}`;
                 const statusBadgeClass = isAvailable ? "bg-emerald-500 text-white" : "bg-rose-500 text-white";
                 const statusDotClass = isAvailable ? "bg-white animate-pulse" : "bg-white/60";
-                const coverFitClass = item.poster ? "object-contain bg-slate-900" : "object-cover bg-slate-100";
+                const useContainCover = Boolean(item.poster) || !hasProductImg;
+                const coverFitClass = useContainCover ? "object-contain p-3" : "object-cover";
+                const coverBgClass = item.poster ? "bg-slate-900" : (useContainCover ? "bg-white" : "bg-slate-100");
 
                 return `<article data-open-detail="${escapeHtml(item.id)}" tabindex="0" role="button" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:border-emerald-500/40 transition-all cursor-pointer group flex flex-col justify-between active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <div>
-                        <div class="relative h-44 overflow-hidden ${item.poster ? 'bg-slate-900' : 'bg-slate-100'}">
+                        <div class="relative h-44 overflow-hidden ${coverBgClass}">
                             <img src="${escapeHtml(coverImg)}" alt="${escapeHtml(item.name)}" class="w-full h-full ${coverFitClass} group-hover:scale-105 transition-transform duration-500">
                             <span class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">${escapeHtml(item.category)}</span>
                             <span class="absolute top-3 right-3 bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-md shadow">${escapeHtml(priceBadge)}</span>
@@ -2156,14 +2120,16 @@
                     state.cart[firstInStockIdx] = 1;
                 }
 
-                const coverImg = sanitizeImageUrl(
-                    business.poster || (firstInStockIdx >= 0 ? prods[firstInStockIdx]?.image : null) || business.logo,
-                    DEFAULT_LOGO
-                );
-                const coverEl = document.getElementById("modalCoverImg");
-                coverEl.src = coverImg;
-                coverEl.alt = business.name;
-                document.getElementById("modalLogoImg").src = sanitizeImageUrl(business.logo, coverImg);
+                const logoUrl = sanitizeImageUrl(business.logo, DEFAULT_LOGO);
+                const logoImgEl = document.getElementById("modalLogoImg");
+                const logoBtnEl = document.getElementById("modalLogoBtn");
+                logoImgEl.src = logoUrl;
+                logoImgEl.alt = `${business.name} logo`;
+                if (logoBtnEl) {
+                    logoBtnEl.setAttribute("data-lightbox-src", logoUrl);
+                    logoBtnEl.setAttribute("data-lightbox-caption", business.name);
+                }
+
                 document.getElementById("modalTitle").textContent = business.name;
                 document.getElementById("modalCategoryTag").textContent = business.category;
                 document.getElementById("modalBlock").innerHTML = `<i data-lucide="building-2" class="w-3.5 h-3.5 text-emerald-600"></i> ${escapeHtml(business.block)} • IIUM Pagoh`;
@@ -2172,7 +2138,11 @@
                 document.getElementById("modalCustomerNotes").value = "";
 
                 const isAvail = business.status === "Available";
-                document.getElementById("modalStatusDot").className = `w-2 h-2 rounded-full ${isAvail ? "bg-emerald-400" : "bg-rose-400"}`;
+                const statusBadgeEl = document.getElementById("modalStatusBadge");
+                if (statusBadgeEl) {
+                    statusBadgeEl.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${isAvail ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`;
+                }
+                document.getElementById("modalStatusDot").className = `w-2 h-2 rounded-full ${isAvail ? "bg-white animate-pulse" : "bg-white/70"}`;
                 document.getElementById("modalStatusText").textContent = business.status;
 
                 try {
@@ -2624,21 +2594,6 @@
 
                 document.getElementById("dashOnboardingBanner").classList.toggle("hidden", (vendor.products || []).length > 0);
 
-                const posterImg = document.getElementById("dashPosterPreview");
-                const noBannerTxt = document.getElementById("dashNoBannerText");
-                const removeBannerBtn = document.getElementById("removeBannerBtn");
-                if (vendor.poster) {
-                    posterImg.src = sanitizeImageUrl(vendor.poster);
-                    posterImg.classList.remove("hidden");
-                    noBannerTxt.classList.add("hidden");
-                    removeBannerBtn.classList.remove("hidden");
-                } else {
-                    posterImg.src = "";
-                    posterImg.classList.add("hidden");
-                    noBannerTxt.classList.remove("hidden");
-                    removeBannerBtn.classList.add("hidden");
-                }
-
                 updateDashboardStatusUI(vendor.status);
 
                 document.getElementById("dashInputName").value = vendor.name;
@@ -2921,7 +2876,6 @@
 
                 const tbody = document.getElementById("adminUsersTableBody");
                 const badge = document.getElementById("adminTotalUsersBadge");
-                const bannersList = document.getElementById("adminBannersList");
                 const contactsGrid = document.getElementById("adminContactsGrid");
 
                 badge.textContent = state.adminBlockFilter === "All"
@@ -2960,24 +2914,6 @@
                             </div>
                         </div>`;
                     }).join("");
-                }
-
-                const allBanners = getActiveBanners();
-                if (allBanners.length === 0) {
-                    bannersList.innerHTML = `<p class="text-xs text-slate-400 col-span-full">No active hero banners. Upload an Admin banner or have a user upload a poster.</p>`;
-                } else {
-                    bannersList.innerHTML = allBanners.map(b => `
-                        <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 banner-aspect-frame group">
-                            <img src="${escapeHtml(b.image)}" alt="${escapeHtml(b.title)}" class="banner-full-display">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-slate-900/40 p-2.5 flex flex-col justify-between text-white">
-                                <span class="text-[10px] font-bold uppercase bg-emerald-500 text-slate-950 px-2 py-0.5 rounded self-start">${escapeHtml(b.badge)}</span>
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-bold truncate">${escapeHtml(b.title)}</span>
-                                    <button type="button" data-remove-banner="${escapeHtml(b.id)}" data-banner-vendor="${escapeHtml(b.vendorId ?? "")}" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold rounded-lg flex-shrink-0">Remove</button>
-                                </div>
-                            </div>
-                        </div>
-                    `).join("");
                 }
 
                 const filteredUsers = state.adminBlockFilter === "All"
@@ -3136,13 +3072,17 @@
                     if (lightboxTrigger) {
                         e.stopPropagation();
                         const src = lightboxTrigger.getAttribute("data-lightbox-src") || lightboxTrigger.getAttribute("src");
+                        const caption = lightboxTrigger.getAttribute("data-lightbox-caption")
+                            || lightboxTrigger.getAttribute("alt")
+                            || lightboxTrigger.querySelector("img")?.getAttribute("alt")
+                            || "Product photo";
                         if (src) {
-                            openLightbox(src, lightboxTrigger.getAttribute("alt") || "Product photo");
+                            openLightbox(src, caption);
                         }
                         return;
                     }
 
-                    const target = e.target.closest("[data-nav], [data-filter-cat], [data-open-modal], [data-close-modal], [data-open-auth], [data-open-dashboard], [data-open-detail], [data-action], [data-slide-idx], [data-qty-inc], [data-qty-dec], [data-toggle-product], [data-prod-action], [data-token], [data-admin-contact], [data-remove-banner], [data-admin-delete-user]");
+                    const target = e.target.closest("[data-nav], [data-filter-cat], [data-open-modal], [data-close-modal], [data-open-auth], [data-open-dashboard], [data-open-detail], [data-action], [data-slide-idx], [data-qty-inc], [data-qty-dec], [data-toggle-product], [data-prod-action], [data-token], [data-admin-contact], [data-admin-delete-user]");
 
                     // Close modal on backdrop click
                     if (!target && e.target.matches("[role='dialog']")) {
@@ -3206,11 +3146,6 @@
                         const next = isInc ? Math.min(maxQty, current + 1) : Math.max(0, current - 1);
                         if (next === 0) delete state.cart[idx];
                         else state.cart[idx] = next;
-                        if (isInc && prod.image) {
-                            const coverEl = document.getElementById("modalCoverImg");
-                            coverEl.src = sanitizeImageUrl(prod.image);
-                            coverEl.alt = prod.name || "Product photo";
-                        }
                         renderModalProductsList();
                         updateModalWhatsappLink();
                         return;
@@ -3223,11 +3158,6 @@
                             delete state.cart[idx];
                         } else {
                             state.cart[idx] = 1;
-                            if (prod.image) {
-                                const coverEl = document.getElementById("modalCoverImg");
-                                coverEl.src = sanitizeImageUrl(prod.image);
-                                coverEl.alt = prod.name || "Product photo";
-                            }
                         }
                         renderModalProductsList();
                         updateModalWhatsappLink();
@@ -3296,21 +3226,6 @@
                             });
                             if (ok) renderAll();
                         }
-                        return;
-                    }
-                    if (target.dataset.removeBanner) {
-                        if (!isAdminSession()) return;
-                        const bannerId = target.dataset.removeBanner;
-                        const vendorId = target.dataset.bannerVendor;
-                        const ok = await mutateAndSync("Remove hero banner", () => {
-                            if (vendorId) {
-                                const vendor = state.listings.find(v => String(v.id) === String(vendorId));
-                                if (vendor) vendor.poster = null;
-                            } else {
-                                state.adminBanners = state.adminBanners.filter(b => String(b.id) !== String(bannerId));
-                            }
-                        });
-                        if (ok) renderAll();
                         return;
                     }
                     if (target.dataset.adminDeleteUser) {
@@ -3515,40 +3430,6 @@
                     }
                 });
 
-                document.getElementById("posterUploadTrigger").addEventListener("click", () => document.getElementById("posterFileInput").click());
-                document.getElementById("posterFileInput").addEventListener("change", async e => {
-                    const file = e.target.files?.[0];
-                    const vendor = getEditingVendor();
-                    if (!file || !vendor || !canEditVendor(vendor.id)) return;
-                    try {
-                        const compressed = await compressImageFile(file, 850);
-                        const ok = await mutateAndSync(`Update banner for ${vendor.name}`, () => {
-                            getEditingVendor().poster = compressed;
-                        });
-                        if (ok) {
-                            openDashboard(vendor.id);
-                            renderAll();
-                            showToast("Hero banner updated!", "success");
-                        }
-                    } catch (err) {
-                        showToast(err.message, "error");
-                    } finally {
-                        e.target.value = "";
-                    }
-                });
-
-                document.getElementById("removeBannerBtn").addEventListener("click", async () => {
-                    const vendor = getEditingVendor();
-                    if (!vendor || !canEditVendor(vendor.id)) return;
-                    const ok = await mutateAndSync(`Remove banner for ${vendor.name}`, () => {
-                        getEditingVendor().poster = null;
-                    });
-                    if (ok) {
-                        openDashboard(vendor.id);
-                        renderAll();
-                    }
-                });
-
                 // Admin Panel listeners
                 document.getElementById("adminBlockFilter").addEventListener("change", e => {
                     state.adminBlockFilter = e.target.value;
@@ -3581,33 +3462,6 @@
                     document.getElementById("adminContactForm").classList.add("hidden");
                 });
                 document.getElementById("adminContactForm").addEventListener("submit", handleSaveAdminContact);
-
-                document.getElementById("adminBannerUploadBtn").addEventListener("click", () => document.getElementById("adminBannerInput").click());
-                document.getElementById("adminBannerInput").addEventListener("change", async e => {
-                    const file = e.target.files?.[0];
-                    if (!file || !isAdminSession()) return;
-                    try {
-                        const titleInput = prompt("Enter a headline for this Hero Banner:", "Featured Campus Promo");
-                        if (titleInput === null) return;
-                        const title = titleInput.trim() || "Campus Announcement";
-                        const compressed = await compressImageFile(file, 900);
-                        const ok = await mutateAndSync(`Add admin hero banner: ${title}`, () => {
-                            state.adminBanners.unshift({
-                                id: generateId("adm"),
-                                title,
-                                image: compressed
-                            });
-                        });
-                        if (ok) {
-                            renderAll();
-                            showToast("Admin hero banner added!", "success");
-                        }
-                    } catch (err) {
-                        showToast(err.message, "error");
-                    } finally {
-                        e.target.value = "";
-                    }
-                });
                 window.addEventListener("hashchange", () => {
                     const shopId = getDeepLinkShopId();
                     if (shopId) {
