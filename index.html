@@ -43,6 +43,47 @@
             user-select: none;
             -webkit-user-select: none;
         }
+
+        /* ===== Image Lightbox ===== */
+        #imageLightbox {
+            opacity: 0;
+            transition: opacity 200ms ease;
+        }
+        #imageLightbox.lightbox-visible {
+            opacity: 1;
+        }
+        #imageLightbox img {
+            max-width: 92vw;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        /* ===== Seller Logo Fix: contain without crop ===== */
+        .vendor-logo-contain {
+            object-fit: contain !important;
+            padding: 2px;
+            background: white;
+        }
+
+        /* ===== Banner full-width fix ===== */
+        .banner-aspect-frame {
+            width: 100%;
+            aspect-ratio: 1335 / 346;
+        }
+        .banner-full-display {
+            object-fit: contain;
+            object-position: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ===== Stock quantity input ===== */
+        .stock-qty-input::-webkit-inner-spin-button,
+        .stock-qty-input::-webkit-outer-spin-button {
+            opacity: 1;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased pb-24 md:pb-12 flex flex-col min-h-screen">
@@ -75,8 +116,8 @@
                         <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
                         <input type="text" id="desktopSearchInput" placeholder="Search food, runner, carpool, service..." aria-label="Search listings" class="w-full pl-10 pr-4 min-h-[44px] bg-slate-100 hover:bg-slate-200/70 focus:bg-white text-sm rounded-full border border-transparent focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all">
                     </div>
-                    <select id="desktopBlockFilter" aria-label="Filter by block" class="px-4 min-h-[44px] bg-slate-100 hover:bg-slate-200/70 text-xs font-bold text-slate-700 rounded-full border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none cursor-pointer">
-                        <option value="All">All Blocks (1-11)</option>
+                    <select id="desktopBlockFilter" aria-label="Filter by location" class="px-4 min-h-[44px] bg-slate-100 hover:bg-slate-200/70 text-xs font-bold text-slate-700 rounded-full border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none cursor-pointer">
+                        <option value="All">All Locations</option>
                         <option value="Block 1">Block 1</option>
                         <option value="Block 2">Block 2</option>
                         <option value="Block 3">Block 3</option>
@@ -88,6 +129,7 @@
                         <option value="Block 9">Block 9</option>
                         <option value="Block 10">Block 10</option>
                         <option value="Block 11">Block 11</option>
+                        <option value="Cafe Mahallah">Cafe Mahallah</option>
                     </select>
                 </div>
 
@@ -117,8 +159,8 @@
                     <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
                     <input type="text" id="mobileSearchInput" placeholder="Search items, seller..." aria-label="Search listings" class="w-full pl-9 pr-3 min-h-[44px] bg-slate-100 focus:bg-white rounded-xl border border-transparent focus:border-emerald-500 focus:outline-none">
                 </div>
-                <select id="mobileBlockFilter" aria-label="Filter by block" class="px-3 min-h-[44px] bg-slate-100 font-bold text-slate-700 rounded-xl border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none flex-shrink-0">
-                    <option value="All">All Blocks</option>
+                <select id="mobileBlockFilter" aria-label="Filter by location" class="px-3 min-h-[44px] bg-slate-100 font-bold text-slate-700 rounded-xl border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none flex-shrink-0">
+                    <option value="All">All Locations</option>
                     <option value="Block 1">Block 1</option>
                     <option value="Block 2">Block 2</option>
                     <option value="Block 3">Block 3</option>
@@ -130,6 +172,7 @@
                     <option value="Block 9">Block 9</option>
                     <option value="Block 10">Block 10</option>
                     <option value="Block 11">Block 11</option>
+                    <option value="Cafe Mahallah">Cafe Mahallah</option>
                 </select>
             </div>
         </div>
@@ -142,8 +185,8 @@
         <section id="page-home" class="space-y-6 sm:space-y-8">
 
             <!-- HERO CAROUSEL -->
-            <div id="heroCarouselContainer" class="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-slate-900 text-white shadow-xl min-h-[220px] sm:min-h-[320px] block">
-                <div id="heroCarouselTrack" class="relative w-full min-h-[220px] sm:min-h-[320px] block"></div>
+            <div id="heroCarouselContainer" class="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-slate-900 text-white shadow-xl block">
+                <div id="heroCarouselTrack" class="relative w-full block"></div>
 
                 <button type="button" id="heroPrevBtn" aria-label="Previous Slide" class="touch-target absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-30 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white border border-white/15 flex items-center justify-center backdrop-blur-md shadow-lg transition-all active:scale-95">
                     <i data-lucide="chevron-left" class="w-5 h-5"></i>
@@ -160,7 +203,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Browse Categories</h2>
-                        <p class="text-xs text-slate-500">Find what you need across Block 1 to Block 11</p>
+                        <p class="text-xs text-slate-500">Find what you need across Block 1–11 &amp; Cafe Mahallah</p>
                     </div>
                 </div>
 
@@ -220,7 +263,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div>
                         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Active Studentpreneurs</h2>
-                        <p class="text-xs text-slate-500">Live campus vendors operating across Blocks 1 – 11</p>
+                        <p class="text-xs text-slate-500">Live campus vendors operating across Blocks 1 – 11 &amp; Cafe Mahallah</p>
                     </div>
                     <button type="button" data-filter-cat="All" class="touch-target px-3 text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 flex-shrink-0">
                         View All <i data-lucide="chevron-right" class="w-4 h-4"></i>
@@ -296,7 +339,7 @@
                 <div class="flex items-center gap-4 min-w-0 w-full sm:w-auto">
                     <div class="relative group flex-shrink-0">
                         <button type="button" id="dashLogoTrigger" class="relative block rounded-2xl overflow-hidden focus:outline-none focus:ring-2 focus:ring-emerald-300" title="Change Business Logo" aria-label="Change Business Logo">
-                            <img id="dashVendorLogo" src="" alt="Vendor Logo" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white/30 bg-slate-800">
+                            <img id="dashVendorLogo" src="" alt="Vendor Logo" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain border-2 border-white/30 bg-white p-1">
                             <span class="absolute inset-0 bg-black/40 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                 <i data-lucide="camera" class="w-5 h-5 text-white"></i>
                             </span>
@@ -307,9 +350,14 @@
                         <span id="dashVendorCategory" class="text-xs text-emerald-300 font-bold uppercase tracking-wider block">Category</span>
                         <h2 id="dashVendorName" class="text-xl sm:text-2xl font-extrabold truncate">My Store</h2>
                         <p id="dashVendorBlock" class="text-xs text-slate-300 mt-0.5">Block 1 • IIUM Pagoh</p>
-                        <button type="button" id="dashLogoTextTrigger" class="mt-1.5 text-[11px] font-bold text-emerald-200 hover:text-white underline flex items-center gap-1">
-                            <i data-lucide="upload" class="w-3 h-3"></i> Change Logo
-                        </button>
+                        <div class="flex flex-wrap items-center gap-3 mt-1.5">
+                            <button type="button" id="dashLogoTextTrigger" class="text-[11px] font-bold text-emerald-200 hover:text-white underline flex items-center gap-1">
+                                <i data-lucide="upload" class="w-3 h-3"></i> Change Logo
+                            </button>
+                            <button type="button" id="dashShareShopBtn" class="text-[11px] font-bold text-emerald-200 hover:text-white bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors">
+                                <i data-lucide="share-2" class="w-3 h-3"></i> Share Shop
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -413,6 +461,15 @@
                                 </div>
                             </div>
 
+                            <div>
+                                <label for="prodInputStockQty" class="block text-xs font-bold text-slate-700 uppercase mb-1">Stock Quantity (Optional)</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="prodInputStockQty" min="0" max="99999" step="1" placeholder="e.g. 50 (leave blank for unlimited)" class="stock-qty-input w-full px-3.5 min-h-[44px] bg-white border border-slate-200 rounded-xl text-sm focus:border-emerald-500 focus:outline-none">
+                                    <span class="text-[11px] text-slate-400 whitespace-nowrap flex-shrink-0">units available</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-1">When stock reaches 0 the item is automatically marked "Out of Stock".</p>
+                            </div>
+
                             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
                                 <button type="button" id="prodCancelBtn" class="touch-target px-4 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl">
                                     Cancel
@@ -452,6 +509,7 @@
                                         <option value="Block 9">Block 9</option>
                                         <option value="Block 10">Block 10</option>
                                         <option value="Block 11">Block 11</option>
+                                        <option value="Cafe Mahallah">Cafe Mahallah</option>
                                     </select>
                                 </div>
                             </div>
@@ -539,8 +597,8 @@
                             </button>
                         </div>
 
-                        <div class="relative h-40 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">
-                            <img id="dashPosterPreview" src="" alt="Banner Preview" class="w-full h-full object-cover hidden">
+                        <div class="banner-aspect-frame relative rounded-xl overflow-hidden bg-slate-900 border border-slate-200 flex items-center justify-center">
+                            <img id="dashPosterPreview" src="" alt="Banner Preview" class="banner-full-display hidden">
                             <span id="dashNoBannerText" class="text-xs text-slate-400 font-medium px-4 text-center">No active promotional banner</span>
                         </div>
 
@@ -669,12 +727,29 @@
 
             <!-- REGISTERED ACCOUNTS TABLE -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Registered Studentpreneur Accounts</h3>
-                        <p class="text-xs text-slate-500">Oversee accounts, edit products/profiles, or force-delete any account</p>
+                        <p class="text-xs text-slate-500">Oversee accounts, change locations, edit products/profiles, or force-delete any account</p>
                     </div>
-                    <span id="adminTotalUsersBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 flex-shrink-0">0 Accounts</span>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <select id="adminBlockFilter" aria-label="Filter accounts by location" class="px-3 min-h-[38px] bg-slate-100 hover:bg-slate-200/70 text-xs font-bold text-slate-700 rounded-xl border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none cursor-pointer">
+                            <option value="All">All Locations</option>
+                            <option value="Block 1">Block 1</option>
+                            <option value="Block 2">Block 2</option>
+                            <option value="Block 3">Block 3</option>
+                            <option value="Block 4">Block 4</option>
+                            <option value="Block 5">Block 5</option>
+                            <option value="Block 6">Block 6</option>
+                            <option value="Block 7">Block 7</option>
+                            <option value="Block 8">Block 8</option>
+                            <option value="Block 9">Block 9</option>
+                            <option value="Block 10">Block 10</option>
+                            <option value="Block 11">Block 11</option>
+                            <option value="Cafe Mahallah">Cafe Mahallah</option>
+                        </select>
+                        <span id="adminTotalUsersBadge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 flex-shrink-0">0 Accounts</span>
+                    </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse min-w-[640px]">
@@ -697,16 +772,27 @@
     </main>
 
     <!-- ==================== FOOTER ==================== -->
-    <footer class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-slate-200/80 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-2">
-            <span class="font-extrabold text-slate-800">GengHustle<span class="text-emerald-600">.MY</span></span>
-            <span>•</span>
-            <span>IIUM Pagoh Studentpreneur Directory</span>
+    <footer class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-slate-200/80 text-xs text-slate-500 flex flex-col items-center gap-6 pb-6">
+        <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-extrabold text-slate-800">GengHustle<span class="text-emerald-600">.MY</span></span>
+                <span>•</span>
+                <span>IIUM Pagoh Studentpreneur Directory</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button type="button" data-open-modal="contactsModal" class="touch-target px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-500 text-slate-700 font-bold flex items-center gap-1.5 shadow-sm transition-colors">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-600"></i> Admin &amp; Emergency Contacts
+                </button>
+            </div>
         </div>
-        <div class="flex items-center gap-3">
-            <button type="button" data-open-modal="contactsModal" class="touch-target px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-500 text-slate-700 font-bold flex items-center gap-1.5 shadow-sm transition-colors">
-                <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-600"></i> Admin &amp; Emergency Contacts
-            </button>
+
+        <!-- Stakeholder Branding -->
+        <div class="w-full flex flex-col items-center gap-3 pt-4 border-t border-slate-200/60">
+            <span class="text-[11px] font-semibold uppercase tracking-widest text-slate-400">In collaboration with</span>
+            <div class="w-36 h-14 sm:w-44 sm:h-16 rounded-xl bg-white border-2 border-dashed border-slate-200 flex items-center justify-center overflow-hidden" title="CASTELLAN Logo">
+                <!-- Drop CASTELLAN logo image here, e.g.: <img src="castellan-logo.png" alt="CASTELLAN" class="max-w-full max-h-full object-contain p-1.5"> -->
+                <span class="text-[11px] font-extrabold tracking-widest text-slate-300 select-none">CASTELLAN</span>
+            </div>
         </div>
     </footer>
 
@@ -737,15 +823,18 @@
     <div id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[92dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl transition-all">
             <div class="overflow-y-auto flex-1 overscroll-contain">
-                <div class="relative">
-                    <img id="modalCoverImg" src="" alt="Business Poster" class="w-full h-52 sm:h-60 object-cover bg-slate-200">
+                <div class="relative bg-slate-900">
+                    <img id="modalCoverImg" src="" alt="Business Poster" class="w-full h-52 sm:h-64 object-contain bg-slate-900 cursor-zoom-in" data-lightbox-src>
                     <button type="button" data-close-modal="detailModal" aria-label="Close modal" class="touch-target absolute top-3 right-3 bg-slate-900/70 text-white rounded-full flex items-center justify-center hover:bg-slate-900 transition-colors">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
-                    <div class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur px-3 py-1 rounded-full text-white text-xs font-bold flex items-center gap-2">
+                    <div class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur px-3 py-1 rounded-full text-white text-xs font-bold flex items-center gap-2 pointer-events-none">
                         <span id="modalStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
                         <span id="modalStatusText">Available</span>
                     </div>
+                    <span class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur px-2.5 py-1 rounded-full text-white/90 text-[10px] font-semibold flex items-center gap-1 pointer-events-none">
+                        <i data-lucide="zoom-in" class="w-3 h-3"></i> Tap to enlarge
+                    </span>
                 </div>
 
                 <div class="p-4 sm:p-6 space-y-5">
@@ -755,8 +844,8 @@
                             <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-1 break-words">Business Name</h2>
                             <p id="modalBlock" class="text-xs text-slate-500 flex items-center gap-1 mt-1 font-semibold"></p>
                         </div>
-                        <div class="w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 flex-shrink-0 bg-slate-100">
-                            <img id="modalLogoImg" src="" alt="Store Logo" class="w-full h-full object-cover">
+                        <div class="w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 flex-shrink-0 bg-white p-1">
+                            <img id="modalLogoImg" src="" alt="Store Logo" class="w-full h-full object-contain">
                         </div>
                     </div>
 
@@ -768,6 +857,12 @@
                             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Operating Schedule (24H)</p>
                             <p id="modalSchedule" class="text-xs sm:text-sm font-semibold text-slate-800 break-words"></p>
                         </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="modalShareShopBtn" class="touch-target px-3.5 bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 font-bold text-xs rounded-xl flex items-center gap-1.5 border border-slate-200 hover:border-emerald-300 transition-all active:scale-95">
+                            <i data-lucide="share-2" class="w-4 h-4"></i> Share Shop
+                        </button>
                     </div>
 
                     <div class="space-y-2.5">
@@ -858,6 +953,7 @@
                                 <option value="Block 9">Block 9</option>
                                 <option value="Block 10">Block 10</option>
                                 <option value="Block 11">Block 11</option>
+                                <option value="Cafe Mahallah">Cafe Mahallah</option>
                             </select>
                         </div>
                     </div>
@@ -899,7 +995,7 @@
                     <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                         <label for="regLogoInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Business Logo Upload (Optional)</label>
                         <div class="flex items-center gap-3">
-                            <img id="regLogoPreview" src="https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=200&q=80" alt="Logo preview" class="w-12 h-12 rounded-xl object-cover border border-slate-200 bg-white flex-shrink-0">
+                            <img id="regLogoPreview" src="https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=200&q=80" alt="Logo preview" class="w-12 h-12 rounded-xl object-contain border border-slate-200 bg-white p-0.5 flex-shrink-0">
                             <input type="file" id="regLogoInput" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200">
                         </div>
                     </div>
@@ -947,6 +1043,15 @@
         </div>
     </div>
 
+    <!-- IMAGE LIGHTBOX MODAL -->
+    <div id="imageLightbox" role="dialog" aria-modal="true" aria-label="Image viewer" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[70] hidden flex flex-col items-center justify-center p-4 cursor-pointer" tabindex="-1">
+        <button type="button" id="lightboxCloseBtn" data-close-modal="imageLightbox" aria-label="Close image viewer" class="absolute top-4 right-4 z-10 touch-target w-11 h-11 bg-white/15 hover:bg-white/25 text-white rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <img id="lightboxImg" src="" alt="Full resolution product photo" class="pointer-events-auto cursor-default select-none">
+        <p id="lightboxCaption" class="mt-3 text-xs font-semibold text-white/85 text-center max-w-md truncate pointer-events-none"></p>
+    </div>
+
     <!-- ==================== MODULAR CLIENT APPLICATION ==================== -->
     <script>
         (() => {
@@ -965,6 +1070,11 @@
             ]);
             const ALLOWED_IMAGE_MIME = new Set(["image/png", "image/jpeg", "image/webp"]);
             const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB input guard
+            const CAMPUS_LOCATIONS = [
+                "Block 1", "Block 2", "Block 3", "Block 4", "Block 5",
+                "Block 6", "Block 7", "Block 8", "Block 9", "Block 10",
+                "Block 11", "Cafe Mahallah"
+            ];
 
             // TODO (Step 2 - Server & Hash Migration):
             // Move admin credentials and vendor PIN verification into the Cloudflare Worker
@@ -1013,12 +1123,14 @@
                 cart: {},
                 activeCategory: "All",
                 activeBlock: "All",
+                adminBlockFilter: "All",
                 activePage: "home",
                 pendingRegLogo: "",
                 pendingProdImage: "",
                 currentHeroSlide: 0,
                 heroInterval: null,
                 editingVendorId: null,
+                deepLinkHandled: false,
                 openModals: new Set(),
                 touch: { startX: 0, startY: 0, endX: 0, endY: 0 }
             };
@@ -1203,6 +1315,9 @@
                     normalized.products = normalized.products.map(p => {
                         const cleanRaw = parseRawNumber(p.price).toFixed(2);
                         const unitVal = p.unit || "per item";
+                        const rawQty = p.stockQty !== undefined && p.stockQty !== null && p.stockQty !== "" ? parseInt(p.stockQty, 10) : null;
+                        const hasQty = rawQty !== null && Number.isFinite(rawQty) && rawQty >= 0;
+                        const computedInStock = hasQty ? rawQty > 0 : (p.inStock !== false);
                         return {
                             ...p,
                             id: p.id || generateId("prod"),
@@ -1212,7 +1327,8 @@
                             formattedPrice: buildFormattedPrice(cleanRaw, unitVal),
                             info: String(p.info || ""),
                             image: sanitizeImageUrl(p.image, normalized.logo),
-                            inStock: p.inStock !== false
+                            inStock: computedInStock,
+                            stockQty: hasQty ? rawQty : null
                         };
                     });
                 }
@@ -1392,8 +1508,23 @@
             function closeModal(id) {
                 const modal = document.getElementById(id);
                 if (!modal) return;
+                if (id === "imageLightbox") {
+                    modal.classList.remove("lightbox-visible");
+                }
                 modal.classList.add("hidden");
                 state.openModals.delete(id);
+                if (id === "detailModal") {
+                    try {
+                        const url = new URL(window.location.href);
+                        if (url.searchParams.has("shop") || url.hash.startsWith("#shop=")) {
+                            url.searchParams.delete("shop");
+                            if (url.hash.startsWith("#shop=")) url.hash = "";
+                            window.history.replaceState(null, "", url.toString());
+                        }
+                    } catch {
+                        // Ignore history errors on restricted origins
+                    }
+                }
                 if (state.openModals.size === 0) {
                     document.body.style.overflow = "";
                 }
@@ -1402,6 +1533,103 @@
             function closeTopModal() {
                 const last = Array.from(state.openModals).pop();
                 if (last) closeModal(last);
+            }
+
+            function openLightbox(src, caption = "Product photo") {
+                const lightbox = document.getElementById("imageLightbox");
+                const imgEl = document.getElementById("lightboxImg");
+                const capEl = document.getElementById("lightboxCaption");
+                if (!lightbox || !imgEl) return;
+                const safeSrc = sanitizeImageUrl(src, DEFAULT_LOGO);
+                imgEl.src = safeSrc;
+                imgEl.alt = caption || "Full resolution photo";
+                if (capEl) capEl.textContent = caption || "";
+                openModal("imageLightbox");
+                requestAnimationFrame(() => lightbox.classList.add("lightbox-visible"));
+                refreshIcons();
+            }
+
+            function getVendorShareUrl(vendorId) {
+                const baseUrl = window.location.href.split(/[?#]/)[0];
+                return `${baseUrl}?shop=${encodeURIComponent(vendorId)}`;
+            }
+
+            function copyTextWithFallback(text) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                    return navigator.clipboard.writeText(text);
+                }
+                return new Promise((resolve, reject) => {
+                    const ta = document.createElement("textarea");
+                    ta.value = text;
+                    ta.setAttribute("readonly", "");
+                    ta.style.position = "fixed";
+                    ta.style.left = "-9999px";
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        const ok = document.execCommand("copy");
+                        document.body.removeChild(ta);
+                        if (ok) resolve();
+                        else reject(new Error("Copy failed"));
+                    } catch (err) {
+                        document.body.removeChild(ta);
+                        reject(err);
+                    }
+                });
+            }
+
+            async function shareVendorShop(vendor) {
+                if (!vendor) return;
+                const shareUrl = getVendorShareUrl(vendor.id);
+                const shareData = {
+                    title: `${vendor.name} — GengHustle.MY`,
+                    text: `Check out ${vendor.name} (${vendor.block}) on GengHustle.MY!`,
+                    url: shareUrl
+                };
+                if (typeof navigator.share === "function") {
+                    try {
+                        await navigator.share(shareData);
+                        return;
+                    } catch (err) {
+                        if (err && err.name === "AbortError") return;
+                    }
+                }
+                try {
+                    await copyTextWithFallback(shareUrl);
+                    showToast("Direct shop link copied to clipboard!", "success");
+                } catch {
+                    showToast(`Share link: ${shareUrl}`, "info");
+                }
+            }
+
+            function getDeepLinkShopId() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const fromQuery = params.get("shop");
+                    if (fromQuery) return fromQuery.trim();
+                } catch {
+                    // Ignore malformed search
+                }
+                const hash = window.location.hash || "";
+                const match = hash.match(/^#shop=(.+)$/i);
+                return match ? decodeURIComponent(match[1]).trim() : "";
+            }
+
+            function handleDeepLinkIfNeeded(isFinalSync = false) {
+                if (state.deepLinkHandled) return;
+                const shopId = getDeepLinkShopId();
+                if (!shopId) {
+                    state.deepLinkHandled = true;
+                    return;
+                }
+                const match = state.listings.find(v => String(v.id) === String(shopId));
+                if (match) {
+                    state.deepLinkHandled = true;
+                    openDetailModal(match.id);
+                } else if (isFinalSync) {
+                    state.deepLinkHandled = true;
+                    showToast("Shared shop could not be found.", "warning");
+                }
             }
 
             // =========================================================================
@@ -1637,6 +1865,8 @@
             function renderHeroCarousel() {
                 const track = document.getElementById("heroCarouselTrack");
                 const dots = document.getElementById("heroCarouselDots");
+                const prevBtn = document.getElementById("heroPrevBtn");
+                const nextBtn = document.getElementById("heroNextBtn");
                 if (!track || !dots) return;
 
                 const slides = getActiveBanners();
@@ -1652,7 +1882,18 @@
                     </div>`;
                     dots.classList.add("hidden");
                     dots.innerHTML = "";
+                    if (prevBtn) prevBtn.classList.add("hidden");
+                    if (nextBtn) nextBtn.classList.add("hidden");
                     return;
+                }
+
+                if (prevBtn) {
+                    prevBtn.classList.toggle("hidden", slides.length <= 1);
+                    prevBtn.className = `touch-target absolute left-2 sm:left-3 bottom-2.5 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/15 flex items-center justify-center backdrop-blur-md shadow-lg transition-all active:scale-95 ${slides.length <= 1 ? "hidden" : ""}`;
+                }
+                if (nextBtn) {
+                    nextBtn.classList.toggle("hidden", slides.length <= 1);
+                    nextBtn.className = `touch-target absolute right-2 sm:right-3 bottom-2.5 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/15 flex items-center justify-center backdrop-blur-md shadow-lg transition-all active:scale-95 ${slides.length <= 1 ? "hidden" : ""}`;
                 }
 
                 if (state.currentHeroSlide >= slides.length || state.currentHeroSlide < 0) {
@@ -1660,15 +1901,21 @@
                 }
                 const active = slides[state.currentHeroSlide];
                 const actionBtnHtml = active.vendorId
-                    ? `<div class="pt-1.5"><button type="button" data-open-detail="${escapeHtml(active.vendorId)}" class="touch-target px-4 bg-white text-slate-900 hover:bg-emerald-400 font-bold text-xs rounded-xl transition-all shadow">View Store &amp; Menu</button></div>`
+                    ? `<button type="button" data-open-detail="${escapeHtml(active.vendorId)}" class="touch-target px-4 bg-white text-slate-900 hover:bg-emerald-400 font-bold text-xs rounded-xl transition-all shadow flex-shrink-0">View Store &amp; Menu</button>`
                     : "";
 
-                track.innerHTML = `<div class="relative w-full min-h-[220px] sm:min-h-[320px] flex flex-col justify-end px-12 pb-11 pt-6 sm:p-10 sm:pb-12 overflow-hidden">
-                    <img src="${escapeHtml(active.image)}" alt="${escapeHtml(active.title)}" class="absolute inset-0 w-full h-full object-cover object-center z-0 pointer-events-none">
-                    <div class="relative z-20 max-w-2xl space-y-1.5">
-                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider inline-block shadow">${escapeHtml(active.badge)}</span>
-                        <h2 class="text-lg sm:text-4xl font-extrabold text-white leading-tight line-clamp-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">${escapeHtml(active.title)}</h2>
-                        <p class="text-xs sm:text-sm text-white/95 line-clamp-1 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">${escapeHtml(active.subtitle)}</p>
+                track.innerHTML = `<div class="w-full flex flex-col">
+                    <div class="banner-aspect-frame bg-slate-950 relative overflow-hidden">
+                        <img src="${escapeHtml(active.image)}" alt="${escapeHtml(active.title)}" class="banner-full-display pointer-events-none">
+                    </div>
+                    <div class="bg-slate-900 border-t border-white/10 px-4 pt-3 pb-14 sm:px-6 sm:py-3.5 sm:pb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider inline-block shadow">${escapeHtml(active.badge)}</span>
+                                <h2 class="text-sm sm:text-xl font-extrabold text-white leading-tight truncate">${escapeHtml(active.title)}</h2>
+                            </div>
+                            <p class="text-xs text-slate-300 line-clamp-1">${escapeHtml(active.subtitle)}</p>
+                        </div>
                         ${actionBtnHtml}
                     </div>
                 </div>`;
@@ -1724,11 +1971,12 @@
                     : `${prods.length} ${prods.length === 1 ? "Product" : "Products"}`;
                 const statusBadgeClass = isAvailable ? "bg-emerald-500 text-white" : "bg-rose-500 text-white";
                 const statusDotClass = isAvailable ? "bg-white animate-pulse" : "bg-white/60";
+                const coverFitClass = item.poster ? "object-contain bg-slate-900" : "object-cover bg-slate-100";
 
                 return `<article data-open-detail="${escapeHtml(item.id)}" tabindex="0" role="button" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:border-emerald-500/40 transition-all cursor-pointer group flex flex-col justify-between active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <div>
-                        <div class="relative h-44 overflow-hidden bg-slate-100">
-                            <img src="${escapeHtml(coverImg)}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="relative h-44 overflow-hidden ${item.poster ? 'bg-slate-900' : 'bg-slate-100'}">
+                            <img src="${escapeHtml(coverImg)}" alt="${escapeHtml(item.name)}" class="w-full h-full ${coverFitClass} group-hover:scale-105 transition-transform duration-500">
                             <span class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">${escapeHtml(item.category)}</span>
                             <span class="absolute top-3 right-3 bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-md shadow">${escapeHtml(priceBadge)}</span>
                             <span class="absolute bottom-3 right-3 ${statusBadgeClass} text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
@@ -1738,7 +1986,7 @@
                         </div>
                         <div class="p-4 space-y-2">
                             <div class="flex items-center gap-3">
-                                <img src="${escapeHtml(logoImg)}" alt="${escapeHtml(item.name)}" class="w-11 h-11 rounded-xl object-cover border border-slate-100 shadow-sm flex-shrink-0 bg-slate-50">
+                                <img src="${escapeHtml(logoImg)}" alt="${escapeHtml(item.name)}" class="w-11 h-11 rounded-xl object-contain border border-slate-100 shadow-sm flex-shrink-0 bg-white p-0.5">
                                 <div class="min-w-0 flex-1">
                                     <h3 class="font-bold text-slate-900 text-base leading-snug truncate group-hover:text-emerald-600 transition-colors">${escapeHtml(item.name)}</h3>
                                     <p class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5 font-semibold">
@@ -1878,7 +2126,10 @@
                 const prods = business.products || [];
                 const items = [];
                 prods.forEach((product, index) => {
-                    const qty = Number(state.cart[index]) || 0;
+                    const hasStockQty = product.stockQty !== null && product.stockQty !== undefined;
+                    const maxQty = hasStockQty ? parseInt(product.stockQty, 10) : 99;
+                    const rawQty = Number(state.cart[index]) || 0;
+                    const qty = Math.min(rawQty, maxQty);
                     if (qty > 0 && product.inStock !== false) {
                         const unitPrice = parseRawNumber(product.price || 0);
                         items.push({
@@ -1906,10 +2157,12 @@
                 }
 
                 const coverImg = sanitizeImageUrl(
-                    (firstInStockIdx >= 0 ? prods[firstInStockIdx]?.image : null) || business.poster || business.logo,
+                    business.poster || (firstInStockIdx >= 0 ? prods[firstInStockIdx]?.image : null) || business.logo,
                     DEFAULT_LOGO
                 );
-                document.getElementById("modalCoverImg").src = coverImg;
+                const coverEl = document.getElementById("modalCoverImg");
+                coverEl.src = coverImg;
+                coverEl.alt = business.name;
                 document.getElementById("modalLogoImg").src = sanitizeImageUrl(business.logo, coverImg);
                 document.getElementById("modalTitle").textContent = business.name;
                 document.getElementById("modalCategoryTag").textContent = business.category;
@@ -1921,6 +2174,14 @@
                 const isAvail = business.status === "Available";
                 document.getElementById("modalStatusDot").className = `w-2 h-2 rounded-full ${isAvail ? "bg-emerald-400" : "bg-rose-400"}`;
                 document.getElementById("modalStatusText").textContent = business.status;
+
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set("shop", business.id);
+                    window.history.replaceState(null, "", url.toString());
+                } catch {
+                    // Ignore history errors on restricted origins
+                }
 
                 renderModalProductsList();
                 updateModalWhatsappLink();
@@ -1947,26 +2208,31 @@
                     const qty = inStock ? (Number(state.cart[idx]) || 0) : 0;
                     const isSelected = qty > 0;
                     const unitDisplay = p.unit && p.unit !== "Skip" ? p.unit : "";
+                    const hasStockQty = p.stockQty !== null && p.stockQty !== undefined;
+                    const stockQtyVal = hasStockQty ? parseInt(p.stockQty, 10) : Infinity;
                     const cardStyle = !inStock
                         ? "bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed"
                         : (isSelected ? "bg-emerald-50/70 border-emerald-600 cursor-pointer shadow-sm" : "bg-white border-slate-200 hover:border-emerald-300 cursor-pointer");
-                    const stockBadge = !inStock ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold uppercase">Out of Stock</span>` : "";
+                    const stockBadge = !inStock
+                        ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold uppercase">Out of Stock</span>`
+                        : (hasStockQty ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">${stockQtyVal} left</span>` : "");
                     const infoLine = p.info ? `<p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(p.info)}</p>` : "";
                     const checkStyle = isSelected ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-300 bg-white";
                     const checkIcon = isSelected ? `<i data-lucide="check" class="w-3.5 h-3.5"></i>` : "";
                     const imgSrc = sanitizeImageUrl(p.image || business.logo, DEFAULT_LOGO);
+                    const maxQty = hasStockQty ? stockQtyVal : 99;
 
                     const stepperHtml = inStock && isSelected
                         ? `<div class="flex items-center gap-1 bg-white border border-emerald-200 rounded-xl p-0.5 shadow-sm" data-qty-controls>
                                 <button type="button" data-qty-dec="${idx}" aria-label="Decrease quantity of ${escapeHtml(p.name)}" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-700 hover:bg-rose-50 hover:text-rose-600 font-extrabold text-sm transition-colors">&minus;</button>
                                 <span class="w-6 text-center text-xs font-extrabold text-slate-900 select-none">${qty}</span>
-                                <button type="button" data-qty-inc="${idx}" aria-label="Increase quantity of ${escapeHtml(p.name)}" class="w-8 h-8 rounded-lg flex items-center justify-center text-emerald-700 hover:bg-emerald-50 font-extrabold text-sm transition-colors">+</button>
+                                <button type="button" data-qty-inc="${idx}" data-max-qty="${maxQty}" aria-label="Increase quantity of ${escapeHtml(p.name)}" class="w-8 h-8 rounded-lg flex items-center justify-center text-emerald-700 hover:bg-emerald-50 font-extrabold text-sm transition-colors ${qty >= maxQty ? 'opacity-40 pointer-events-none' : ''}">+</button>
                            </div>`
                         : `<div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center ${checkStyle}">${checkIcon}</div>`;
 
                     return `<div ${inStock ? `data-toggle-product="${idx}" tabindex="0" role="checkbox" aria-checked="${isSelected}"` : `aria-disabled="true"`} class="p-3 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ${cardStyle}">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
-                            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}" class="w-14 h-14 rounded-xl object-cover border border-slate-200 flex-shrink-0 bg-slate-100">
+                            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}" class="w-14 h-14 rounded-xl object-cover border border-slate-200 flex-shrink-0 bg-slate-100 cursor-pointer" data-lightbox-src>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <h5 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(p.name)}</h5>
@@ -2160,7 +2426,7 @@
                     const logoUrl = sanitizeImageUrl(item.logo, DEFAULT_LOGO);
                     return `<div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100 gap-2">
                         <div class="flex items-center gap-3 min-w-0">
-                            <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(item.name)}" class="w-10 h-10 rounded-lg object-cover bg-white flex-shrink-0">
+                            <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(item.name)}" class="w-10 h-10 rounded-lg object-contain bg-white border border-slate-200 p-0.5 flex-shrink-0">
                             <div class="min-w-0">
                                 <h4 class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.name)}</h4>
                                 <span class="text-[11px] text-slate-500 block truncate">${escapeHtml(item.productName || item.category)} • ${escapeHtml(item.block || "")} • ${escapeHtml(item.time || "Recent")}</span>
@@ -2423,10 +2689,14 @@
 
                 container.innerHTML = prods.map(p => {
                     const inStock = p.inStock !== false;
+                    const hasStockQty = p.stockQty !== null && p.stockQty !== undefined;
+                    const stockQtyVal = hasStockQty ? parseInt(p.stockQty, 10) : null;
                     const unitLabel = p.unit && p.unit !== "Skip" ? p.unit : "";
                     const rowStyle = inStock ? "border-slate-200 bg-white" : "border-slate-200 bg-slate-50 opacity-75";
                     const badgeStyle = inStock ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700";
-                    const badgeText = inStock ? "In Stock" : "Out of Stock";
+                    const badgeText = inStock
+                        ? (hasStockQty ? `In Stock (${stockQtyVal} left)` : "In Stock")
+                        : (hasStockQty ? `Out of Stock (${stockQtyVal})` : "Out of Stock");
                     const infoHtml = p.info ? `<p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(p.info)}</p>` : "";
                     const stockBtnStyle = inStock ? "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700" : "border-emerald-200 bg-emerald-50 text-emerald-700";
                     const stockBtnLabel = inStock ? "Mark Out of Stock" : "Mark In Stock";
@@ -2475,6 +2745,7 @@
                 const customUnitInput = document.getElementById("prodInputCustomUnit");
                 const infoInput = document.getElementById("prodInputInfo");
                 const stockInput = document.getElementById("prodInputStock");
+                const stockQtyInput = document.getElementById("prodInputStockQty");
                 const previewImg = document.getElementById("prodImgPreview");
 
                 document.getElementById("prodInputImgFile").value = "";
@@ -2498,6 +2769,7 @@
                     }
                     infoInput.value = prod.info || "";
                     stockInput.checked = prod.inStock !== false;
+                    stockQtyInput.value = (prod.stockQty !== null && prod.stockQty !== undefined) ? String(prod.stockQty) : "";
                     state.pendingProdImage = sanitizeImageUrl(prod.image || vendor.logo, DEFAULT_LOGO);
                 } else {
                     heading.innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600"></i> Add New Product`;
@@ -2508,6 +2780,7 @@
                     customUnitInput.value = "";
                     infoInput.value = "";
                     stockInput.checked = true;
+                    stockQtyInput.value = "";
                     state.pendingProdImage = sanitizeImageUrl(vendor.logo, DEFAULT_LOGO);
                 }
 
@@ -2539,7 +2812,14 @@
                     const customUnit = document.getElementById("prodInputCustomUnit").value.trim();
                     const finalUnit = unitChoice === "Others" ? (customUnit || "per item") : unitChoice;
                     const info = document.getElementById("prodInputInfo").value.trim();
-                    const inStock = document.getElementById("prodInputStock").checked;
+                    const rawQtyStr = document.getElementById("prodInputStockQty").value.trim();
+                    let stockQty = null;
+                    let inStock = document.getElementById("prodInputStock").checked;
+                    if (rawQtyStr !== "") {
+                        const parsedQty = parseInt(rawQtyStr, 10);
+                        stockQty = Number.isFinite(parsedQty) && parsedQty >= 0 ? parsedQty : 0;
+                        if (stockQty === 0) inStock = false;
+                    }
                     const image = sanitizeImageUrl(state.pendingProdImage || vendor.logo, DEFAULT_LOGO);
 
                     const ok = await mutateAndSync(`Save product for ${vendor.name}`, () => {
@@ -2552,7 +2832,8 @@
                             formattedPrice: buildFormattedPrice(rawPrice, finalUnit),
                             info,
                             image,
-                            inStock
+                            inStock,
+                            stockQty
                         };
 
                         if (editId) {
@@ -2643,7 +2924,14 @@
                 const bannersList = document.getElementById("adminBannersList");
                 const contactsGrid = document.getElementById("adminContactsGrid");
 
-                badge.textContent = `${state.listings.length} Account${state.listings.length === 1 ? "" : "s"}`;
+                badge.textContent = state.adminBlockFilter === "All"
+                    ? `${state.listings.length} Account${state.listings.length === 1 ? "" : "s"}`
+                    : `${state.listings.filter(u => u.block === state.adminBlockFilter).length} / ${state.listings.length} Accounts`;
+
+                const adminFilterEl = document.getElementById("adminBlockFilter");
+                if (adminFilterEl && adminFilterEl.value !== state.adminBlockFilter) {
+                    adminFilterEl.value = state.adminBlockFilter;
+                }
 
                 if (!Array.isArray(state.adminContacts) || state.adminContacts.length === 0) {
                     contactsGrid.innerHTML = `<p class="text-xs text-slate-400 col-span-full">No official contacts added yet. Click "+ Add Contact" above.</p>`;
@@ -2679,47 +2967,67 @@
                     bannersList.innerHTML = `<p class="text-xs text-slate-400 col-span-full">No active hero banners. Upload an Admin banner or have a user upload a poster.</p>`;
                 } else {
                     bannersList.innerHTML = allBanners.map(b => `
-                        <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-28 group">
-                            <img src="${escapeHtml(b.image)}" alt="${escapeHtml(b.title)}" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-slate-900/50 p-3 flex flex-col justify-between text-white">
+                        <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 banner-aspect-frame group">
+                            <img src="${escapeHtml(b.image)}" alt="${escapeHtml(b.title)}" class="banner-full-display">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-slate-900/40 p-2.5 flex flex-col justify-between text-white">
                                 <span class="text-[10px] font-bold uppercase bg-emerald-500 text-slate-950 px-2 py-0.5 rounded self-start">${escapeHtml(b.badge)}</span>
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-bold truncate">${escapeHtml(b.title)}</span>
-                                    <button type="button" data-remove-banner="${escapeHtml(b.id)}" data-banner-vendor="${escapeHtml(b.vendorId ?? "")}" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold rounded-lg">Remove</button>
+                                    <button type="button" data-remove-banner="${escapeHtml(b.id)}" data-banner-vendor="${escapeHtml(b.vendorId ?? "")}" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold rounded-lg flex-shrink-0">Remove</button>
                                 </div>
                             </div>
                         </div>
                     `).join("");
                 }
 
-                if (state.listings.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">No user accounts registered yet.</td></tr>`;
+                const filteredUsers = state.adminBlockFilter === "All"
+                    ? state.listings
+                    : state.listings.filter(u => u.block === state.adminBlockFilter);
+
+                if (filteredUsers.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">${state.listings.length === 0 ? "No user accounts registered yet." : `No accounts found in ${escapeHtml(state.adminBlockFilter)}.`}</td></tr>`;
                     return;
                 }
 
-                tbody.innerHTML = state.listings.map(user => {
-                    const prodCount = (user.products || []).length;
+                tbody.innerHTML = filteredUsers.map(user => {
+                    const prods = user.products || [];
+                    const prodCount = prods.length;
+                    const outOfStockCount = prods.filter(p => p.inStock === false).length;
+                    const trackedQtyTotal = prods.reduce((sum, p) => (p.stockQty !== null && p.stockQty !== undefined ? sum + parseInt(p.stockQty, 10) : sum), 0);
+                    const hasTrackedQty = prods.some(p => p.stockQty !== null && p.stockQty !== undefined);
+                    const stockSummary = prodCount === 0
+                        ? ""
+                        : ` • ${hasTrackedQty ? `${trackedQtyTotal} units` : "Stock OK"}${outOfStockCount > 0 ? ` (${outOfStockCount} OOS)` : ""}`;
                     const statusBadge = user.status === "Available" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700";
                     const logoSrc = sanitizeImageUrl(user.logo, DEFAULT_LOGO);
+                    const locationOptionsHtml = CAMPUS_LOCATIONS.map(loc =>
+                        `<option value="${escapeHtml(loc)}" ${user.block === loc ? "selected" : ""}>${escapeHtml(loc)}</option>`
+                    ).join("");
+                    const extraBlockOpt = (user.block && !CAMPUS_LOCATIONS.includes(user.block))
+                        ? `<option value="${escapeHtml(user.block)}" selected>${escapeHtml(user.block)}</option>`
+                        : "";
+
                     return `<tr class="hover:bg-slate-50/80">
                         <td class="py-3.5 px-4">
                             <div class="flex items-center gap-3">
-                                <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(user.name)}" class="w-9 h-9 rounded-xl object-cover border border-slate-200">
+                                <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(user.name)}" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 border border-slate-200">
                                 <div>
                                     <p class="font-bold text-slate-900 text-xs">${escapeHtml(user.name)}</p>
                                     <p class="text-[11px] text-slate-400">ID: ${escapeHtml(user.id)}</p>
                                 </div>
                             </div>
                         </td>
-                        <td class="py-3.5 px-4 text-xs">
+                        <td class="py-3.5 px-4 text-xs space-y-1">
                             <span class="font-bold text-slate-700 block">${escapeHtml(user.category)}</span>
-                            <span class="text-emerald-600 font-semibold">${escapeHtml(user.block)}</span>
+                            <select data-admin-block="${escapeHtml(user.id)}" aria-label="Location for ${escapeHtml(user.name)}" class="px-2 py-1 bg-emerald-50 border border-emerald-200 rounded-lg text-[11px] font-semibold text-emerald-700 focus:border-emerald-500 focus:outline-none cursor-pointer">
+                                ${locationOptionsHtml}${extraBlockOpt}
+                            </select>
                         </td>
                         <td class="py-3.5 px-4 text-xs">
                             <span class="font-bold text-slate-800 block">${escapeHtml(displayFormattedPhone(user.phone))}</span>
                         </td>
                         <td class="py-3.5 px-4 text-xs">
-                            <span class="font-bold text-emerald-700 block">${prodCount} ${prodCount === 1 ? "Product" : "Products"}</span>
+                            <span class="font-bold text-emerald-700 block">${prodCount} ${prodCount === 1 ? "Product" : "Products"}${escapeHtml(stockSummary)}</span>
                             <span class="text-[11px] text-slate-400">${escapeHtml(user.schedule)}</span>
                         </td>
                         <td class="py-3.5 px-4 text-xs">
@@ -2824,6 +3132,16 @@
             function bindEvents() {
                 // Global click delegation
                 document.addEventListener("click", async e => {
+                    const lightboxTrigger = e.target.closest("[data-lightbox-src]");
+                    if (lightboxTrigger) {
+                        e.stopPropagation();
+                        const src = lightboxTrigger.getAttribute("data-lightbox-src") || lightboxTrigger.getAttribute("src");
+                        if (src) {
+                            openLightbox(src, lightboxTrigger.getAttribute("alt") || "Product photo");
+                        }
+                        return;
+                    }
+
                     const target = e.target.closest("[data-nav], [data-filter-cat], [data-open-modal], [data-close-modal], [data-open-auth], [data-open-dashboard], [data-open-detail], [data-action], [data-slide-idx], [data-qty-inc], [data-qty-dec], [data-toggle-product], [data-prod-action], [data-token], [data-admin-contact], [data-remove-banner], [data-admin-delete-user]");
 
                     // Close modal on backdrop click
@@ -2878,12 +3196,20 @@
                         const idx = Number(isInc ? target.dataset.qtyInc : target.dataset.qtyDec);
                         const prod = getSelectedBusiness()?.products?.[idx];
                         if (!prod || prod.inStock === false) return;
+                        const hasStockQty = prod.stockQty !== null && prod.stockQty !== undefined;
+                        const maxQty = hasStockQty ? parseInt(prod.stockQty, 10) : 99;
                         const current = Number(state.cart[idx]) || 0;
-                        const next = isInc ? current + 1 : Math.max(0, current - 1);
+                        if (isInc && current >= maxQty) {
+                            showToast(hasStockQty ? `Only ${maxQty} left in stock for "${prod.name}".` : `Maximum quantity (${maxQty}) reached.`, "warning");
+                            return;
+                        }
+                        const next = isInc ? Math.min(maxQty, current + 1) : Math.max(0, current - 1);
                         if (next === 0) delete state.cart[idx];
                         else state.cart[idx] = next;
                         if (isInc && prod.image) {
-                            document.getElementById("modalCoverImg").src = sanitizeImageUrl(prod.image);
+                            const coverEl = document.getElementById("modalCoverImg");
+                            coverEl.src = sanitizeImageUrl(prod.image);
+                            coverEl.alt = prod.name || "Product photo";
                         }
                         renderModalProductsList();
                         updateModalWhatsappLink();
@@ -2898,7 +3224,9 @@
                         } else {
                             state.cart[idx] = 1;
                             if (prod.image) {
-                                document.getElementById("modalCoverImg").src = sanitizeImageUrl(prod.image);
+                                const coverEl = document.getElementById("modalCoverImg");
+                                coverEl.src = sanitizeImageUrl(prod.image);
+                                coverEl.alt = prod.name || "Product photo";
                             }
                         }
                         renderModalProductsList();
@@ -2925,6 +3253,13 @@
                         if (action === "edit") {
                             openProductForm(prodId);
                         } else if (action === "toggle") {
+                            const existingProd = vendor.products?.find(p => String(p.id) === String(prodId));
+                            if (existingProd && existingProd.inStock === false && existingProd.stockQty === 0) {
+                                showToast("Stock quantity is 0. Increase stock quantity above 0 to mark In Stock.", "warning");
+                                openProductForm(prodId);
+                                document.getElementById("prodInputStockQty")?.focus();
+                                return;
+                            }
                             const ok = await mutateAndSync(`Toggle stock for ${vendor.name}`, () => {
                                 const v = getEditingVendor();
                                 const prod = v.products?.find(p => String(p.id) === String(prodId));
@@ -3037,6 +3372,12 @@
 
                 // Modal & Auth listeners
                 document.getElementById("modalCustomerNotes").addEventListener("input", updateModalWhatsappLink);
+                document.getElementById("modalShareShopBtn").addEventListener("click", () => {
+                    shareVendorShop(getSelectedBusiness());
+                });
+                document.getElementById("dashShareShopBtn").addEventListener("click", () => {
+                    shareVendorShop(getEditingVendor());
+                });
                 document.getElementById("modalWhatsappBtn").addEventListener("click", e => {
                     if (e.currentTarget.getAttribute("aria-disabled") === "true") {
                         e.preventDefault();
@@ -3072,6 +3413,21 @@
                 document.getElementById("prodCloseBtn").addEventListener("click", closeProductForm);
                 document.getElementById("prodCancelBtn").addEventListener("click", closeProductForm);
                 document.getElementById("prodInputUnit").addEventListener("change", toggleCustomUnitInput);
+                document.getElementById("prodInputStockQty").addEventListener("input", e => {
+                    const raw = e.target.value.trim();
+                    const stockToggle = document.getElementById("prodInputStock");
+                    if (!stockToggle || raw === "") return;
+                    const parsed = parseInt(raw, 10);
+                    if (Number.isFinite(parsed)) {
+                        stockToggle.checked = parsed > 0;
+                    }
+                });
+                document.getElementById("prodInputStock").addEventListener("change", e => {
+                    const qtyEl = document.getElementById("prodInputStockQty");
+                    if (e.target.checked && qtyEl && qtyEl.value.trim() === "0") {
+                        qtyEl.value = "1";
+                    }
+                });
                 document.getElementById("productEditorForm").addEventListener("submit", handleSaveProduct);
                 document.getElementById("dashProfileForm").addEventListener("submit", handleUpdateVendorDetails);
                 document.getElementById("resetWaTemplateBtn").addEventListener("click", () => {
@@ -3194,6 +3550,28 @@
                 });
 
                 // Admin Panel listeners
+                document.getElementById("adminBlockFilter").addEventListener("change", e => {
+                    state.adminBlockFilter = e.target.value;
+                    renderAdminPanel();
+                });
+                document.getElementById("adminUsersTableBody").addEventListener("change", async e => {
+                    const selectEl = e.target.closest("[data-admin-block]");
+                    if (!selectEl || !isAdminSession()) return;
+                    const userId = selectEl.dataset.adminBlock;
+                    const newBlock = selectEl.value;
+                    const vendor = state.listings.find(v => String(v.id) === String(userId));
+                    if (!vendor || vendor.block === newBlock) return;
+                    const ok = await mutateAndSync(`Admin update location for ${vendor.name} to ${newBlock}`, () => {
+                        const target = state.listings.find(v => String(v.id) === String(userId));
+                        if (target) target.block = newBlock;
+                    });
+                    if (ok) {
+                        renderAll();
+                        showToast(`Updated ${vendor.name} location to ${newBlock}.`, "success");
+                    } else {
+                        selectEl.value = vendor.block;
+                    }
+                });
                 document.getElementById("adminCreateUserBtn").addEventListener("click", () => openAuthModal("register"));
                 document.getElementById("adminAddContactBtn").addEventListener("click", () => openAdminContactForm());
                 document.getElementById("adminContactCloseBtn").addEventListener("click", () => {
@@ -3230,6 +3608,13 @@
                         e.target.value = "";
                     }
                 });
+                window.addEventListener("hashchange", () => {
+                    const shopId = getDeepLinkShopId();
+                    if (shopId) {
+                        state.deepLinkHandled = false;
+                        handleDeepLinkIfNeeded(false);
+                    }
+                });
             }
 
             // =========================================================================
@@ -3240,8 +3625,10 @@
                     loadLocalState();
                     bindEvents();
                     renderAll();
+                    handleDeepLinkIfNeeded(false);
                     startHeroAutoplay();
                     await ApiService.fetchDirectory();
+                    handleDeepLinkIfNeeded(true);
                 } catch (err) {
                     console.error("Initialization error:", err);
                 }
