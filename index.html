@@ -92,31 +92,31 @@
     <div id="toastContainer" aria-live="polite" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ==================== TOP NAVIGATION HEADER ==================== -->
-    <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 transition-all">
+    <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 transition-all w-full max-w-full overflow-x-hidden">
         <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-1.5 sm:gap-4">
+            <div class="flex items-center justify-between h-16 gap-1.5 sm:gap-4 min-w-0">
 
                 <!-- Branding & Inline SVG Logo -->
-                <div class="flex items-center flex-shrink-0">
-                    <a href="#home" data-nav="home" class="flex items-center gap-2 sm:gap-2.5 group touch-target py-1 flex-shrink-0">
-                        <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg sm:text-xl shadow-sm group-hover:scale-105 transition-transform flex-shrink-0" aria-hidden="true">G</span>
-                        <div class="flex flex-col justify-center flex-shrink-0">
-                            <span class="font-extrabold text-[15px] sm:text-lg text-slate-900 tracking-tight block leading-none whitespace-nowrap">GengHustle<span class="text-emerald-600">.MY</span></span>
-                            <div class="flex items-center gap-1.5 mt-1">
+                <div class="flex items-center min-w-0">
+                    <a href="#home" data-nav="home" class="flex items-center gap-2 sm:gap-2.5 group touch-target py-1 min-w-0">
+                        <span class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-base sm:text-xl shadow-sm group-hover:scale-105 transition-transform flex-shrink-0" aria-hidden="true">G</span>
+                        <div class="flex flex-col justify-center min-w-0">
+                            <span class="font-extrabold text-[14px] sm:text-lg text-slate-900 tracking-tight block leading-none whitespace-nowrap">GengHustle<span class="text-emerald-600">.MY</span></span>
+                            <div class="flex items-center gap-1.5 mt-1 min-w-0">
                                 <span class="text-[10px] font-semibold text-slate-400 tracking-wider uppercase hidden sm:inline whitespace-nowrap">IIUM Pagoh</span>
-                                <span id="dbStatusBadge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap leading-none">Connecting...</span>
+                                <span id="dbStatusBadge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap leading-none truncate max-w-[110px] sm:max-w-none">Connecting...</span>
                             </div>
                         </div>
                     </a>
                 </div>
 
-                <!-- Global Search & Block Filter (Desktop) -->
-                <div class="hidden md:flex flex-1 max-w-xl mx-6 items-center gap-2">
-                    <div class="relative flex-1">
+                <!-- Global Search & Block Filter (Desktop >= 768px) -->
+                <div class="hidden md:flex flex-1 max-w-xl mx-6 items-center gap-2 min-w-0">
+                    <div class="relative flex-1 min-w-0">
                         <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
                         <input type="text" id="desktopSearchInput" placeholder="Search food, runner, carpool, service..." aria-label="Search listings" class="w-full pl-10 pr-4 min-h-[44px] bg-slate-100 hover:bg-slate-200/70 focus:bg-white text-sm rounded-full border border-transparent focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all">
                     </div>
-                    <select id="desktopBlockFilter" aria-label="Filter by location" class="px-4 min-h-[44px] bg-slate-100 hover:bg-slate-200/70 text-xs font-bold text-slate-700 rounded-full border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none cursor-pointer">
+                    <select id="desktopBlockFilter" aria-label="Filter by location" class="px-4 min-h-[44px] bg-slate-100 hover:bg-slate-200/70 text-xs font-bold text-slate-700 rounded-full border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none cursor-pointer flex-shrink-0">
                         <option value="All">All Locations</option>
                         <option value="Block 1">Block 1</option>
                         <option value="Block 2">Block 2</option>
@@ -135,16 +135,16 @@
 
                 <!-- Action Controls -->
                 <div class="flex items-center gap-0.5 sm:gap-2 flex-shrink-0">
-                    <button type="button" id="syncBtn" class="touch-target w-10 sm:w-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors" title="Sync Live Database" aria-label="Sync Database">
+                    <button type="button" id="syncBtn" class="touch-target w-9 sm:w-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors" title="Sync Live Database" aria-label="Sync Database">
                         <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     </button>
 
-                    <button type="button" data-open-modal="contactsModal" class="touch-target w-10 sm:w-auto sm:px-2.5 flex items-center justify-center gap-1.5 rounded-xl hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-colors relative" title="Admin & Emergency Contacts" aria-label="Admin & Emergency Contacts">
+                    <button type="button" data-open-modal="contactsModal" class="touch-target w-9 sm:w-auto sm:px-2.5 flex items-center justify-center gap-1.5 rounded-xl hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-colors relative" title="Admin & Emergency Contacts" aria-label="Admin & Emergency Contacts">
                         <i data-lucide="headset" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600"></i>
                         <span class="hidden lg:inline text-xs font-bold">Support</span>
                     </button>
 
-                    <button type="button" data-open-modal="historyModal" class="touch-target w-10 sm:w-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors relative" title="Recently Contacted" aria-label="Recently Contacted">
+                    <button type="button" data-open-modal="historyModal" class="touch-target w-9 sm:w-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors relative" title="Recently Contacted" aria-label="Recently Contacted">
                         <i data-lucide="clock" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                         <span id="historyBadgeDot" class="hidden absolute top-2.5 right-2.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white"></span>
                     </button>
@@ -152,34 +152,36 @@
                     <div id="navAuthArea" class="flex items-center flex-shrink-0"></div>
                 </div>
             </div>
-
-            <!-- Mobile Search & Block Bar -->
-            <div class="md:hidden pb-3 pt-1 flex gap-2">
-                <div class="relative flex-1 min-w-0">
-                    <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
-                    <input type="text" id="mobileSearchInput" placeholder="Search items, seller..." aria-label="Search listings" class="w-full pl-9 pr-3 min-h-[44px] bg-slate-100 focus:bg-white rounded-xl border border-transparent focus:border-emerald-500 focus:outline-none">
-                </div>
-                <select id="mobileBlockFilter" aria-label="Filter by location" class="px-3 min-h-[44px] bg-slate-100 font-bold text-slate-700 rounded-xl border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none flex-shrink-0">
-                    <option value="All">All Locations</option>
-                    <option value="Block 1">Block 1</option>
-                    <option value="Block 2">Block 2</option>
-                    <option value="Block 3">Block 3</option>
-                    <option value="Block 4">Block 4</option>
-                    <option value="Block 5">Block 5</option>
-                    <option value="Block 6">Block 6</option>
-                    <option value="Block 7">Block 7</option>
-                    <option value="Block 8">Block 8</option>
-                    <option value="Block 9">Block 9</option>
-                    <option value="Block 10">Block 10</option>
-                    <option value="Block 11">Block 11</option>
-                    <option value="Cafe Mahallah">Cafe Mahallah</option>
-                </select>
-            </div>
         </div>
     </header>
 
+    <!-- ==================== MOBILE DEDICATED SEARCH & LOCATION ROW (< 768px) ==================== -->
+    <div class="md:hidden w-full max-w-full bg-white/95 border-b border-slate-200/80 px-3 py-2.5">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row gap-2 w-full min-w-0">
+            <div class="relative w-full sm:flex-1 min-w-0">
+                <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                <input type="text" id="mobileSearchInput" placeholder="Search items, seller..." aria-label="Search listings" class="w-full min-w-0 pl-9 pr-3 min-h-[44px] bg-slate-100 focus:bg-white rounded-xl border border-transparent focus:border-emerald-500 focus:outline-none">
+            </div>
+            <select id="mobileBlockFilter" aria-label="Filter by location" class="w-full sm:w-44 min-w-0 px-3 min-h-[44px] bg-slate-100 font-bold text-slate-700 rounded-xl border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none">
+                <option value="All">All Locations</option>
+                <option value="Block 1">Block 1</option>
+                <option value="Block 2">Block 2</option>
+                <option value="Block 3">Block 3</option>
+                <option value="Block 4">Block 4</option>
+                <option value="Block 5">Block 5</option>
+                <option value="Block 6">Block 6</option>
+                <option value="Block 7">Block 7</option>
+                <option value="Block 8">Block 8</option>
+                <option value="Block 9">Block 9</option>
+                <option value="Block 10">Block 10</option>
+                <option value="Block 11">Block 11</option>
+                <option value="Cafe Mahallah">Cafe Mahallah</option>
+            </select>
+        </div>
+    </div>
+
     <!-- ==================== MAIN CONTAINER ==================== -->
-    <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex-1">
+    <main class="max-w-7xl w-full min-w-0 mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex-1">
 
         <!-- ==================== HOME PAGE ==================== -->
         <section id="page-home" class="space-y-6 sm:space-y-8">
@@ -275,9 +277,9 @@
         </section>
 
         <!-- ==================== CATEGORY / LISTINGS PAGE ==================== -->
-        <section id="page-listings" class="hidden space-y-5">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm overflow-hidden">
-                <div class="flex-shrink-0">
+        <section id="page-listings" class="hidden space-y-5 min-w-0 w-full">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm overflow-hidden min-w-0 w-full">
+                <div class="min-w-0 flex-shrink-0">
                     <div class="flex items-center gap-2">
                         <button type="button" data-nav="home" class="touch-target pr-2 text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1">
                             <i data-lucide="arrow-left" class="w-4 h-4"></i> Home
@@ -338,9 +340,10 @@
             <div class="bg-gradient-to-r from-emerald-800 to-teal-900 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
                 <div class="flex items-center gap-4 min-w-0 w-full sm:w-auto">
                     <div class="relative group flex-shrink-0">
-                        <button type="button" id="dashLogoTrigger" class="relative block rounded-2xl overflow-hidden focus:outline-none focus:ring-2 focus:ring-emerald-300" title="Change Business Logo" aria-label="Change Business Logo">
-                            <img id="dashVendorLogo" src="" alt="Vendor Logo" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain border-2 border-white/30 bg-white p-1">
-                            <span class="absolute inset-0 bg-black/40 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button type="button" id="dashLogoTrigger" class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-white/30 bg-white p-1 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-emerald-300" title="Change Business Logo" aria-label="Change Business Logo">
+                            <img id="dashVendorLogo" src="" alt="Vendor Logo" data-avatar-img class="w-full h-full object-contain">
+                            <span id="dashVendorLogoFallback" data-avatar-fallback class="hidden absolute inset-0 flex items-center justify-center text-white font-extrabold text-2xl sm:text-3xl select-none" style="background-color: #059669;">S</span>
+                            <span class="absolute inset-0 bg-black/40 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
                                 <i data-lucide="camera" class="w-5 h-5 text-white"></i>
                             </span>
                         </button>
@@ -750,9 +753,8 @@
         <!-- Stakeholder Branding -->
         <div class="w-full flex flex-col items-center gap-3 pt-4 border-t border-slate-200/60">
             <span class="text-[11px] font-semibold uppercase tracking-widest text-slate-400">In collaboration with</span>
-            <div class="w-36 h-14 sm:w-44 sm:h-16 rounded-xl bg-white border-2 border-dashed border-slate-200 flex items-center justify-center overflow-hidden" title="CASTELLAN Logo">
-                <img src="logocastellan.png" alt="CASTELLAN" class="max-w-full max-h-full object-contain p-1.5">
-                <span class="text-[11px] font-extrabold tracking-widest text-slate-300 select-none">CASTELLAN</span>
+            <div class="w-40 sm:w-48 h-16 rounded-xl bg-white border-2 border-dashed border-slate-200 px-3 py-2 flex items-center justify-center overflow-hidden" title="CASTELLAN">
+                <img src="./assets/logocastellan.png" alt="CASTELLAN" style="max-height: 48px; width: auto; object-fit: contain;" class="block mx-auto">
             </div>
         </div>
     </footer>
@@ -791,8 +793,9 @@
                     </button>
 
                     <div class="flex items-start gap-3.5 sm:gap-5">
-                        <button type="button" id="modalLogoBtn" data-lightbox-src="" data-lightbox-caption="" aria-label="Enlarge shop logo" class="w-[84px] h-[84px] sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-slate-200 bg-white p-2 shadow-sm flex-shrink-0 flex items-center justify-center cursor-zoom-in hover:border-emerald-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <img id="modalLogoImg" src="" alt="Store Logo" class="w-full h-full object-contain">
+                        <button type="button" id="modalLogoBtn" data-lightbox-src="" data-lightbox-caption="" aria-label="Enlarge shop logo" class="relative w-[84px] h-[84px] sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-slate-200 bg-white p-2 shadow-sm flex-shrink-0 flex items-center justify-center cursor-zoom-in hover:border-emerald-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <img id="modalLogoImg" src="" alt="Store Logo" data-avatar-img class="w-full h-full object-contain">
+                            <span id="modalLogoFallback" data-avatar-fallback class="hidden absolute inset-0 flex items-center justify-center text-white font-extrabold text-3xl sm:text-4xl select-none" style="background-color: #059669;">S</span>
                         </button>
 
                         <div class="min-w-0 flex-1 pt-0.5 space-y-1.5">
@@ -956,7 +959,10 @@
                     <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                         <label for="regLogoInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Business Logo Upload (Optional)</label>
                         <div class="flex items-center gap-3">
-                            <img id="regLogoPreview" src="https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=200&q=80" alt="Logo preview" class="w-12 h-12 rounded-xl object-contain border border-slate-200 bg-white p-0.5 flex-shrink-0">
+                            <div class="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 bg-white p-0.5 flex-shrink-0 flex items-center justify-center">
+                                <img id="regLogoPreview" src="" alt="Logo preview" data-avatar-img class="hidden w-full h-full object-contain">
+                                <span id="regLogoFallback" data-avatar-fallback class="absolute inset-0 flex items-center justify-center text-white font-extrabold text-lg select-none" style="background-color: #059669;">S</span>
+                            </div>
                             <input type="file" id="regLogoInput" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200">
                         </div>
                     </div>
@@ -1129,6 +1135,48 @@
                 return fallback;
             }
 
+            function getBusinessInitial(name) {
+                const cleaned = String(name || "").trim();
+                return cleaned ? cleaned.charAt(0).toUpperCase() : "S";
+            }
+
+            function getCustomLogoUrl(url) {
+                const sanitized = sanitizeImageUrl(url, "");
+                if (!sanitized || sanitized === DEFAULT_LOGO) return "";
+                return sanitized;
+            }
+
+            function renderSellerAvatarHtml(name, rawLogo, boxClasses = "w-11 h-11 rounded-xl", textSizeClass = "text-base") {
+                const initial = escapeHtml(getBusinessInitial(name));
+                const logoUrl = getCustomLogoUrl(rawLogo);
+                if (!logoUrl) {
+                    return `<div class="${boxClasses} flex-shrink-0 flex items-center justify-center text-white font-extrabold select-none shadow-sm ${textSizeClass}" style="background-color: #059669;" aria-label="${escapeHtml(name || "Store")} avatar">${initial}</div>`;
+                }
+                return `<div class="${boxClasses} relative overflow-hidden border border-slate-100 shadow-sm flex-shrink-0 bg-white p-0.5 flex items-center justify-center">
+                    <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(name || "Store")}" data-avatar-img class="w-full h-full object-contain">
+                    <div data-avatar-fallback class="hidden absolute inset-0 flex items-center justify-center text-white font-extrabold select-none ${textSizeClass}" style="background-color: #059669;" aria-hidden="true">${initial}</div>
+                </div>`;
+            }
+
+            function applyElementAvatar(imgEl, fallbackEl, name, rawLogo) {
+                const initial = getBusinessInitial(name);
+                if (fallbackEl) fallbackEl.textContent = initial;
+                const logoUrl = getCustomLogoUrl(rawLogo);
+                if (logoUrl && imgEl) {
+                    imgEl.src = logoUrl;
+                    imgEl.alt = `${name || "Store"} logo`;
+                    imgEl.classList.remove("hidden");
+                    if (fallbackEl) fallbackEl.classList.add("hidden");
+                    return logoUrl;
+                }
+                if (imgEl) {
+                    imgEl.removeAttribute("src");
+                    imgEl.classList.add("hidden");
+                }
+                if (fallbackEl) fallbackEl.classList.remove("hidden");
+                return "";
+            }
+
             function sanitizeEmail(email) {
                 if (typeof email !== "string") return "";
                 const trimmed = email.trim();
@@ -1243,7 +1291,7 @@
                     block: String(vendor.block || "Block 1"),
                     status: vendor.status === "Available" ? "Available" : "Paused / In Class",
                     phone: sanitizePhoneToWaDigits(vendor.phone),
-                    logo: sanitizeImageUrl(vendor.logo, DEFAULT_LOGO),
+                    logo: getCustomLogoUrl(vendor.logo),
                     poster: vendor.poster ? sanitizeImageUrl(vendor.poster, null) : null,
                     whatsapp_template: typeof vendor.whatsapp_template === "string" && vendor.whatsapp_template.trim()
                         ? vendor.whatsapp_template
@@ -1260,7 +1308,7 @@
                         if (unit && !unit.startsWith("per ") && unit !== "Skip") {
                             unit = `per ${unit}`;
                         }
-                        const fallbackImg = sanitizeImageUrl(vendor.product_images?.[0] || normalized.logo, DEFAULT_LOGO);
+                        const fallbackImg = sanitizeImageUrl(vendor.product_images?.[0], normalized.logo || DEFAULT_LOGO);
                         normalized.products.push({
                             id: generateId("prod"),
                             name: String(d.primaryItem),
@@ -1287,7 +1335,7 @@
                             unit: unitVal,
                             formattedPrice: buildFormattedPrice(cleanRaw, unitVal),
                             info: String(p.info || ""),
-                            image: sanitizeImageUrl(p.image, normalized.logo),
+                            image: sanitizeImageUrl(p.image, normalized.logo || DEFAULT_LOGO),
                             inStock: computedInStock,
                             stockQty: hasQty ? rawQty : null
                         };
@@ -1916,9 +1964,11 @@
                 const isAvailable = item.status === "Available";
                 const prods = item.products || [];
                 const firstProd = prods[0];
-                const hasProductImg = Boolean(firstProd?.image);
-                const coverImg = sanitizeImageUrl(item.poster || firstProd?.image || item.logo, DEFAULT_LOGO);
-                const logoImg = sanitizeImageUrl(item.logo, coverImg);
+                const posterUrl = item.poster ? sanitizeImageUrl(item.poster, "") : "";
+                const prodImgUrl = getCustomLogoUrl(firstProd?.image);
+                const customLogoUrl = getCustomLogoUrl(item.logo);
+                const coverImg = posterUrl || prodImgUrl || customLogoUrl;
+                const initial = escapeHtml(getBusinessInitial(item.name));
 
                 let priceBadge = "New Store";
                 if (prods.length === 1) {
@@ -1933,14 +1983,21 @@
                     : `${prods.length} ${prods.length === 1 ? "Product" : "Products"}`;
                 const statusBadgeClass = isAvailable ? "bg-emerald-500 text-white" : "bg-rose-500 text-white";
                 const statusDotClass = isAvailable ? "bg-white animate-pulse" : "bg-white/60";
-                const useContainCover = Boolean(item.poster) || !hasProductImg;
+                const useContainCover = Boolean(posterUrl) || !prodImgUrl;
                 const coverFitClass = useContainCover ? "object-contain p-3" : "object-cover";
-                const coverBgClass = item.poster ? "bg-slate-900" : (useContainCover ? "bg-white" : "bg-slate-100");
+                const coverBgClass = posterUrl ? "bg-slate-900" : (useContainCover ? "bg-white" : "bg-slate-100");
+
+                const coverContentHtml = coverImg
+                    ? `<img src="${escapeHtml(coverImg)}" alt="${escapeHtml(item.name)}" data-avatar-img class="w-full h-full ${coverFitClass} group-hover:scale-105 transition-transform duration-500">
+                       <div data-avatar-fallback class="hidden absolute inset-0 flex items-center justify-center text-white text-5xl font-extrabold select-none" style="background-color: #059669;" aria-hidden="true">${initial}</div>`
+                    : `<div class="w-full h-full flex items-center justify-center text-white text-5xl font-extrabold select-none" style="background-color: #059669;" aria-hidden="true">${initial}</div>`;
+
+                const sellerAvatarHtml = renderSellerAvatarHtml(item.name, item.logo, "w-11 h-11 rounded-xl", "text-lg");
 
                 return `<article data-open-detail="${escapeHtml(item.id)}" tabindex="0" role="button" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:border-emerald-500/40 transition-all cursor-pointer group flex flex-col justify-between active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <div>
-                        <div class="relative h-44 overflow-hidden ${coverBgClass}">
-                            <img src="${escapeHtml(coverImg)}" alt="${escapeHtml(item.name)}" class="w-full h-full ${coverFitClass} group-hover:scale-105 transition-transform duration-500">
+                        <div class="relative h-44 overflow-hidden ${coverImg ? coverBgClass : 'bg-emerald-600'}">
+                            ${coverContentHtml}
                             <span class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">${escapeHtml(item.category)}</span>
                             <span class="absolute top-3 right-3 bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-md shadow">${escapeHtml(priceBadge)}</span>
                             <span class="absolute bottom-3 right-3 ${statusBadgeClass} text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
@@ -1950,7 +2007,7 @@
                         </div>
                         <div class="p-4 space-y-2">
                             <div class="flex items-center gap-3">
-                                <img src="${escapeHtml(logoImg)}" alt="${escapeHtml(item.name)}" class="w-11 h-11 rounded-xl object-contain border border-slate-100 shadow-sm flex-shrink-0 bg-white p-0.5">
+                                ${sellerAvatarHtml}
                                 <div class="min-w-0 flex-1">
                                     <h3 class="font-bold text-slate-900 text-base leading-snug truncate group-hover:text-emerald-600 transition-colors">${escapeHtml(item.name)}</h3>
                                     <p class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5 font-semibold">
@@ -2120,14 +2177,20 @@
                     state.cart[firstInStockIdx] = 1;
                 }
 
-                const logoUrl = sanitizeImageUrl(business.logo, DEFAULT_LOGO);
                 const logoImgEl = document.getElementById("modalLogoImg");
+                const logoFallbackEl = document.getElementById("modalLogoFallback");
                 const logoBtnEl = document.getElementById("modalLogoBtn");
-                logoImgEl.src = logoUrl;
-                logoImgEl.alt = `${business.name} logo`;
+                const logoUrl = applyElementAvatar(logoImgEl, logoFallbackEl, business.name, business.logo);
                 if (logoBtnEl) {
-                    logoBtnEl.setAttribute("data-lightbox-src", logoUrl);
-                    logoBtnEl.setAttribute("data-lightbox-caption", business.name);
+                    if (logoUrl) {
+                        logoBtnEl.setAttribute("data-lightbox-src", logoUrl);
+                        logoBtnEl.setAttribute("data-lightbox-caption", business.name);
+                        logoBtnEl.classList.add("cursor-zoom-in");
+                    } else {
+                        logoBtnEl.removeAttribute("data-lightbox-src");
+                        logoBtnEl.removeAttribute("data-lightbox-caption");
+                        logoBtnEl.classList.remove("cursor-zoom-in");
+                    }
                 }
 
                 document.getElementById("modalTitle").textContent = business.name;
@@ -2369,7 +2432,7 @@
                     productName: summaryLabel,
                     category: business.category,
                     block: business.block,
-                    logo: sanitizeImageUrl(business.logo, DEFAULT_LOGO),
+                    logo: getCustomLogoUrl(business.logo),
                     phone: sanitizePhoneToWaDigits(business.phone),
                     time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
                 });
@@ -2393,10 +2456,10 @@
                 dot.classList.remove("hidden");
                 container.innerHTML = state.recentHistory.map(item => {
                     const cleanWa = sanitizePhoneToWaDigits(item.phone);
-                    const logoUrl = sanitizeImageUrl(item.logo, DEFAULT_LOGO);
+                    const avatarHtml = renderSellerAvatarHtml(item.name, item.logo, "w-10 h-10 rounded-lg", "text-base");
                     return `<div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100 gap-2">
                         <div class="flex items-center gap-3 min-w-0">
-                            <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(item.name)}" class="w-10 h-10 rounded-lg object-contain bg-white border border-slate-200 p-0.5 flex-shrink-0">
+                            ${avatarHtml}
                             <div class="min-w-0">
                                 <h4 class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.name)}</h4>
                                 <span class="text-[11px] text-slate-500 block truncate">${escapeHtml(item.productName || item.category)} • ${escapeHtml(item.block || "")} • ${escapeHtml(item.time || "Recent")}</span>
@@ -2416,6 +2479,12 @@
                 switchAuthTab(defaultTab);
                 const regPhoneEl = document.getElementById("regPhone");
                 if (regPhoneEl && !regPhoneEl.value) regPhoneEl.value = "+60";
+                applyElementAvatar(
+                    document.getElementById("regLogoPreview"),
+                    document.getElementById("regLogoFallback"),
+                    document.getElementById("regName")?.value || "",
+                    state.pendingRegLogo || ""
+                );
                 openModal("authModal");
             }
 
@@ -2489,7 +2558,7 @@
                     schedule_config: { days: selectedDays, openTime, closeTime },
                     phone,
                     pin,
-                    logo: state.pendingRegLogo || DEFAULT_LOGO,
+                    logo: state.pendingRegLogo || "",
                     poster: null,
                     products: [],
                     whatsapp_template: DEFAULT_WA_TEMPLATE
@@ -2505,7 +2574,7 @@
                         state.session = { role: "vendor", vendorId: createdVendor.id };
                     }
                     state.pendingRegLogo = "";
-                    document.getElementById("regLogoPreview").src = DEFAULT_LOGO;
+                    applyElementAvatar(document.getElementById("regLogoPreview"), document.getElementById("regLogoFallback"), "", "");
                     saveState();
 
                     e.target.reset();
@@ -2590,7 +2659,12 @@
                 document.getElementById("dashVendorName").textContent = vendor.name;
                 document.getElementById("dashVendorCategory").textContent = vendor.category;
                 document.getElementById("dashVendorBlock").textContent = `${vendor.block} • IIUM Pagoh`;
-                document.getElementById("dashVendorLogo").src = sanitizeImageUrl(vendor.logo, DEFAULT_LOGO);
+                applyElementAvatar(
+                    document.getElementById("dashVendorLogo"),
+                    document.getElementById("dashVendorLogoFallback"),
+                    vendor.name,
+                    vendor.logo
+                );
 
                 document.getElementById("dashOnboardingBanner").classList.toggle("hidden", (vendor.products || []).length > 0);
 
@@ -2935,7 +3009,7 @@
                         ? ""
                         : ` • ${hasTrackedQty ? `${trackedQtyTotal} units` : "Stock OK"}${outOfStockCount > 0 ? ` (${outOfStockCount} OOS)` : ""}`;
                     const statusBadge = user.status === "Available" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700";
-                    const logoSrc = sanitizeImageUrl(user.logo, DEFAULT_LOGO);
+                    const avatarHtml = renderSellerAvatarHtml(user.name, user.logo, "w-9 h-9 rounded-xl", "text-sm");
                     const locationOptionsHtml = CAMPUS_LOCATIONS.map(loc =>
                         `<option value="${escapeHtml(loc)}" ${user.block === loc ? "selected" : ""}>${escapeHtml(loc)}</option>`
                     ).join("");
@@ -2946,7 +3020,7 @@
                     return `<tr class="hover:bg-slate-50/80">
                         <td class="py-3.5 px-4">
                             <div class="flex items-center gap-3">
-                                <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(user.name)}" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 border border-slate-200">
+                                ${avatarHtml}
                                 <div>
                                     <p class="font-bold text-slate-900 text-xs">${escapeHtml(user.name)}</p>
                                     <p class="text-[11px] text-slate-400">ID: ${escapeHtml(user.id)}</p>
@@ -3066,6 +3140,21 @@
             // 15. EVENT WIRING & DELEGATION
             // =========================================================================
             function bindEvents() {
+                // Broken image fallback for seller logos & avatars (capture phase)
+                document.addEventListener("error", e => {
+                    const img = e.target;
+                    if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-avatar-img")) return;
+                    img.classList.add("hidden");
+                    const fallback = img.parentElement?.querySelector("[data-avatar-fallback]");
+                    if (fallback) fallback.classList.remove("hidden");
+                    const logoBtn = img.closest("#modalLogoBtn");
+                    if (logoBtn) {
+                        logoBtn.removeAttribute("data-lightbox-src");
+                        logoBtn.removeAttribute("data-lightbox-caption");
+                        logoBtn.classList.remove("cursor-zoom-in");
+                    }
+                }, true);
+
                 // Global click delegation
                 document.addEventListener("click", async e => {
                     const lightboxTrigger = e.target.closest("[data-lightbox-src]");
@@ -3379,13 +3468,24 @@
                     }
                 });
 
-                // File upload inputs
+                // File upload inputs & live registration initial preview
+                document.getElementById("regName").addEventListener("input", e => {
+                    if (!state.pendingRegLogo) {
+                        const fallbackEl = document.getElementById("regLogoFallback");
+                        if (fallbackEl) fallbackEl.textContent = getBusinessInitial(e.target.value);
+                    }
+                });
                 document.getElementById("regLogoInput").addEventListener("change", async e => {
                     const file = e.target.files?.[0];
                     if (!file) return;
                     try {
                         state.pendingRegLogo = await compressImageFile(file, 400);
-                        document.getElementById("regLogoPreview").src = state.pendingRegLogo;
+                        applyElementAvatar(
+                            document.getElementById("regLogoPreview"),
+                            document.getElementById("regLogoFallback"),
+                            document.getElementById("regName").value,
+                            state.pendingRegLogo
+                        );
                     } catch (err) {
                         showToast(err.message, "error");
                     } finally {
