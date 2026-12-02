@@ -438,14 +438,25 @@
                     </div>
                 </div>
 
-                <div class="bg-white/10 backdrop-blur border border-white/10 p-4 rounded-2xl flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-start">
-                    <div>
-                        <p class="text-xs text-slate-300">Store Operating Status</p>
-                        <p id="dashStatusLabel" class="text-sm font-bold text-emerald-400">Available</p>
+                <div class="bg-white/10 backdrop-blur border border-white/10 p-4 rounded-2xl flex flex-col gap-3 w-full sm:w-auto sm:min-w-[280px]">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[11px] text-slate-300 font-medium">Store Operating Status</p>
+                            <p id="dashStatusLabel" class="text-sm font-extrabold text-emerald-400">Available</p>
+                        </div>
+                        <span id="dashStatusModeLabel" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-emerald-200 whitespace-nowrap">Mode: Auto Schedule</span>
                     </div>
-                    <button type="button" id="dashToggleStatusBtn" class="touch-target px-4 bg-white text-slate-900 font-bold text-xs rounded-xl hover:bg-emerald-400 transition-colors shadow-sm active:scale-95">
-                        Toggle Status
-                    </button>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" id="dashModeAutoBtn" class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm active:scale-95">
+                            Auto
+                        </button>
+                        <button type="button" id="dashForceOpenBtn" class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all bg-white/15 hover:bg-white/25 text-white active:scale-95">
+                            Available
+                        </button>
+                        <button type="button" id="dashForcePausedBtn" class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all bg-white/15 hover:bg-white/25 text-white active:scale-95">
+                            Paused
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -861,7 +872,7 @@
 
         <!-- Stakeholder Branding -->
         <div class="w-full flex flex-col items-center pt-4 border-t border-slate-200/60">
-            <span class="text-[15px] font-semibold uppercase tracking-widest text-slate-400">In collaboration with</span>
+            <span class="text-[11px] font-semibold uppercase tracking-widest text-slate-400">In collaboration with</span>
             <img src="./assets/logocastellan.png" alt="CASTELLAN" style="max-height: 120px; width: auto; object-fit: contain; margin: 12px auto 0;" class="block max-w-full">
         </div>
     </footer>
@@ -1289,6 +1300,8 @@
                 heroInterval: null,
                 editingVendorId: null,
                 deepLinkHandled: false,
+                draggedBannerIdx: null,
+                statusRefreshTimer: null,
                 openModals: new Set(),
                 touch: { startX: 0, startY: 0, endX: 0, endY: 0 }
             };
@@ -1446,6 +1459,94 @@
                 return `${daysText} • ${openTime || "08:00"} - ${closeTime || "22:00"}`;
             }
 
+            const DAY_ORDER_SUN0 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+            function getMalaysiaNowInfo() {
+                const now = new Date();
+                try {
+                    const parts = new Intl.DateTimeFormat("en-GB", {
+                        timeZone: "Asia/Kuala_Lumpur",
+                        weekday: "short",
+                        year: "numeric",
+                        month: "2-digit",
+                        day: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: false
+                    }).formatToParts(now);
+                    const map = {};
+                    parts.forEach(p => { map[p.type] = p.value; });
+                    const hour = map.hour === "24" ? "00" : map.hour;
+                    return {
+                        day: map.weekday,
+                        time: `${hour}:${map.minute}`,
+                        date: `${map.year}-${map.month}-${map.day}`
+                    };
+                } catch {
+                    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+                    const myDate = new Date(utcMs + 8 * 3600000);
+                    const pad = n => String(n).padStart(2, "0");
+                    return {
+                        day: DAY_ORDER_SUN0[myDate.getDay()],
+                        time: `${pad(myDate.getHours())}:${pad(myDate.getMinutes())}`,
+                        date: `${myDate.getFullYear()}-${pad(myDate.getMonth() + 1)}-${pad(myDate.getDate())}`
+                    };
+                }
+            }
+
+            function parseTimeToMinutes(hhmm) {
+                const m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})$/);
+                if (!m) return null;
+                const h = parseInt(m[1], 10);
+                const min = parseInt(m[2], 10);
+                if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+                return h * 60 + min;
+            }
+
+            function isScheduleOpenNow(scheduleConfig, nowInfo = getMalaysiaNowInfo()) {
+                const cfg = scheduleConfig || {};
+                const days = Array.isArray(cfg.days) ? cfg.days : [];
+                if (days.length === 0) return false;
+                const startMins = parseTimeToMinutes(cfg.openTime || "08:00");
+                const endMins = parseTimeToMinutes(cfg.closeTime || "22:00");
+                const nowMins = parseTimeToMinutes(nowInfo.time);
+                if (startMins === null || endMins === null || nowMins === null) return false;
+
+                if (endMins === startMins) {
+                    return days.includes(nowInfo.day);
+                }
+                if (endMins > startMins) {
+                    return days.includes(nowInfo.day) && nowMins >= startMins && nowMins < endMins;
+                }
+                const todayIdx = DAY_ORDER_SUN0.indexOf(nowInfo.day);
+                const prevDay = todayIdx >= 0 ? DAY_ORDER_SUN0[(todayIdx + 6) % 7] : "";
+                return (days.includes(nowInfo.day) && nowMins >= startMins) ||
+                       (days.includes(prevDay) && nowMins < endMins);
+            }
+
+            function getEffectiveVendorState(vendor) {
+                if (!vendor) return { isAvailable: false, label: "Closed / Unavailable", mode: "auto" };
+                const nowInfo = getMalaysiaNowInfo();
+                const isManualActive = vendor.statusMode === "manual" &&
+                    (!vendor.manualOverrideDate || vendor.manualOverrideDate === nowInfo.date);
+
+                if (isManualActive) {
+                    const isAvail = vendor.status === "Available";
+                    return {
+                        isAvailable: isAvail,
+                        label: isAvail ? "Available" : "Paused / In Class",
+                        mode: "manual"
+                    };
+                }
+
+                const isOpen = isScheduleOpenNow(vendor.schedule_config, nowInfo);
+                return {
+                    isAvailable: isOpen,
+                    label: isOpen ? "Available" : "Closed / Unavailable",
+                    mode: "auto"
+                };
+            }
+
             function sanitizePhoneToWaDigits(rawInput) {
                 if (!rawInput) return "";
                 let digits = String(rawInput).replace(/\D/g, "");
@@ -1485,6 +1586,13 @@
             function normalizeVendorSchema(vendor) {
                 if (!vendor || vendor.id === SYSTEM_META_ID) return vendor;
 
+                const todayDate = getMalaysiaNowInfo().date;
+                const keepManual = vendor.statusMode === "manual" && (!vendor.manualOverrideDate || vendor.manualOverrideDate === todayDate);
+                const statusMode = keepManual ? "manual" : "auto";
+                const manualOverrideDate = statusMode === "manual" ? (vendor.manualOverrideDate || todayDate) : null;
+                const cleanPoster = vendor.poster ? sanitizeImageUrl(vendor.poster, null) : null;
+                const rawPosterOrder = Number(vendor.posterOrder);
+
                 const normalized = {
                     ...vendor,
                     id: vendor.id ?? generateId("vendor"),
@@ -1492,9 +1600,12 @@
                     category: String(vendor.category || "Products"),
                     block: String(vendor.block || "Block 1"),
                     status: vendor.status === "Available" ? "Available" : "Paused / In Class",
+                    statusMode,
+                    manualOverrideDate,
                     phone: sanitizePhoneToWaDigits(vendor.phone),
                     logo: getCustomLogoUrl(vendor.logo),
-                    poster: vendor.poster ? sanitizeImageUrl(vendor.poster, null) : null,
+                    poster: cleanPoster,
+                    posterOrder: cleanPoster && Number.isFinite(rawPosterOrder) && rawPosterOrder > 0 ? rawPosterOrder : null,
                     whatsapp_template: typeof vendor.whatsapp_template === "string" && vendor.whatsapp_template.trim()
                         ? vendor.whatsapp_template
                         : DEFAULT_WA_TEMPLATE
@@ -1582,6 +1693,44 @@
                 }
             }
 
+            function normalizeBannerOrders() {
+                const combined = [];
+                state.adminBanners.forEach((b, idx) => {
+                    if (b && b.image) {
+                        const ord = Number(b.order);
+                        combined.push({
+                            kind: "admin",
+                            ref: b,
+                            order: Number.isFinite(ord) && ord > 0 ? ord : 1000 + idx
+                        });
+                    }
+                });
+                state.listings.forEach((v, idx) => {
+                    if (!v || v.id === SYSTEM_META_ID) return;
+                    if (v.poster) {
+                        const ord = Number(v.posterOrder);
+                        combined.push({
+                            kind: "vendor",
+                            ref: v,
+                            order: Number.isFinite(ord) && ord > 0 ? ord : 2000 + idx
+                        });
+                    } else if (v.posterOrder != null) {
+                        v.posterOrder = null;
+                    }
+                });
+
+                combined.sort((a, b) => a.order - b.order);
+                combined.forEach((entry, idx) => {
+                    const nextOrder = idx + 1;
+                    if (entry.kind === "admin") {
+                        entry.ref.order = nextOrder;
+                    } else {
+                        entry.ref.posterOrder = nextOrder;
+                    }
+                });
+                state.adminBanners.sort((a, b) => (Number(a?.order) || 999) - (Number(b?.order) || 999));
+            }
+
             function loadLocalState() {
                 localStorage.removeItem("gh_listings_v1");
                 localStorage.removeItem("gh_fallback_listings");
@@ -1592,7 +1741,13 @@
                     : [];
 
                 const storedBanners = safeJsonParse(STORAGE_KEYS.banners, []);
-                state.adminBanners = Array.isArray(storedBanners) ? storedBanners : [];
+                state.adminBanners = Array.isArray(storedBanners)
+                    ? storedBanners.map((b, idx) => {
+                        const ord = Number(b?.order);
+                        return { ...b, order: Number.isFinite(ord) && ord > 0 ? ord : idx + 1 };
+                    })
+                    : [];
+                normalizeBannerOrders();
 
                 const storedContacts = safeJsonParse(STORAGE_KEYS.contacts, null);
                 state.adminContacts = Array.isArray(storedContacts) ? storedContacts : [...DEFAULT_ADMIN_CONTACTS];
@@ -1879,12 +2034,16 @@
                                     state.adminContacts = metaRecord.adminContacts;
                                 }
                                 if (Array.isArray(metaRecord.adminBanners)) {
-                                    state.adminBanners = metaRecord.adminBanners;
+                                    state.adminBanners = metaRecord.adminBanners.map((b, idx) => {
+                                        const ord = Number(b?.order);
+                                        return { ...b, order: Number.isFinite(ord) && ord > 0 ? ord : idx + 1 };
+                                    });
                                 }
                             }
                             state.listings = parsed
                                 .filter(item => item && item.id !== SYSTEM_META_ID)
                                 .map(normalizeVendorSchema);
+                            normalizeBannerOrders();
                             saveState();
                         }
 
@@ -2042,36 +2201,78 @@
 
             function getActiveBanners() {
                 const slides = [];
-                state.adminBanners.forEach(b => {
+                state.adminBanners.forEach((b, idx) => {
                     if (b && b.image) {
+                        const ord = Number(b.order);
                         slides.push({
                             id: b.id,
                             title: b.title || "Campus Highlight",
                             subtitle: "Official IIUM Pagoh Hub Announcement",
                             badge: "Campus Announcement",
                             image: sanitizeImageUrl(b.image),
-                            vendorId: null
+                            vendorId: null,
+                            order: Number.isFinite(ord) && ord > 0 ? ord : 1000 + idx
                         });
                     }
                 });
 
-                state.listings.forEach(v => {
+                state.listings.forEach((v, idx) => {
                     if (v && v.id !== SYSTEM_META_ID && v.poster) {
                         const firstProd = v.products?.[0] || null;
                         const summaryPrice = firstProd
                             ? buildFormattedPrice(firstProd.price, firstProd.unit)
                             : (v.details?.formattedPrice || "View Store");
+                        const ord = Number(v.posterOrder);
                         slides.push({
                             id: `vendor-${v.id}`,
                             title: v.name,
                             subtitle: `${v.category} • ${v.block} • ${summaryPrice}`,
-                            badge: v.status || "Featured Store",
+                            badge: getEffectiveVendorState(v).label || "Featured Store",
                             image: sanitizeImageUrl(v.poster),
-                            vendorId: v.id
+                            vendorId: v.id,
+                            order: Number.isFinite(ord) && ord > 0 ? ord : 2000 + idx
                         });
                     }
                 });
+                slides.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
                 return slides;
+            }
+
+            function applyBannerOrdersToState(orderedSlides) {
+                orderedSlides.forEach((slide, idx) => {
+                    const nextOrder = idx + 1;
+                    if (slide.vendorId) {
+                        const v = state.listings.find(x => String(x.id) === String(slide.vendorId));
+                        if (v) v.posterOrder = nextOrder;
+                    } else {
+                        const b = state.adminBanners.find(x => String(x.id) === String(slide.id));
+                        if (b) b.order = nextOrder;
+                    }
+                });
+                normalizeBannerOrders();
+            }
+
+            async function reorderActiveBanners(fromIdx, toIdx) {
+                const slides = getActiveBanners();
+                if (fromIdx < 0 || toIdx < 0 || fromIdx >= slides.length || toIdx >= slides.length || fromIdx === toIdx) {
+                    return false;
+                }
+                const [moved] = slides.splice(fromIdx, 1);
+                slides.splice(toIdx, 0, moved);
+
+                const ok = await mutateAndSync("Reorder promo banners", () => {
+                    const freshSlides = getActiveBanners();
+                    if (fromIdx >= freshSlides.length || toIdx >= freshSlides.length) return;
+                    const [freshMoved] = freshSlides.splice(fromIdx, 1);
+                    freshSlides.splice(toIdx, 0, freshMoved);
+                    applyBannerOrdersToState(freshSlides);
+                });
+                if (ok) {
+                    state.currentHeroSlide = 0;
+                    renderAll();
+                    showToast("Banner order updated", "success");
+                }
+                return ok;
             }
 
             function isDesktopCarouselViewport() {
@@ -2201,7 +2402,8 @@
             }
 
             function createCardHTML(item) {
-                const isAvailable = item.status === "Available";
+                const effectiveState = getEffectiveVendorState(item);
+                const isAvailable = effectiveState.isAvailable;
                 const prods = item.products || [];
                 const firstProd = prods[0];
                 const posterUrl = item.poster ? sanitizeImageUrl(item.poster, "") : "";
@@ -2243,7 +2445,7 @@
                             <span class="absolute top-3 right-3 bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-md shadow">${escapeHtml(priceBadge)}</span>
                             <span class="absolute bottom-3 right-3 ${statusBadgeClass} text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full ${statusDotClass}"></span>
-                                ${escapeHtml(item.status)}
+                                ${escapeHtml(effectiveState.label)}
                             </span>
                         </div>
                         <div class="p-4 space-y-2">
@@ -2441,13 +2643,7 @@
                 document.getElementById("modalPhone").textContent = displayFormattedPhone(business.phone);
                 document.getElementById("modalCustomerNotes").value = "";
 
-                const isAvail = business.status === "Available";
-                const statusBadgeEl = document.getElementById("modalStatusBadge");
-                if (statusBadgeEl) {
-                    statusBadgeEl.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${isAvail ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`;
-                }
-                document.getElementById("modalStatusDot").className = `w-2 h-2 rounded-full ${isAvail ? "bg-white animate-pulse" : "bg-white/70"}`;
-                document.getElementById("modalStatusText").textContent = business.status;
+                updateDetailModalStatusUI(business);
 
                 try {
                     const url = new URL(window.location.href);
@@ -2461,6 +2657,24 @@
                 updateModalWhatsappLink();
                 openModal("detailModal");
                 refreshIcons();
+            }
+
+            function updateDetailModalStatusUI(business) {
+                if (!business) return;
+                const effectiveState = getEffectiveVendorState(business);
+                const isAvail = effectiveState.isAvailable;
+                const statusBadgeEl = document.getElementById("modalStatusBadge");
+                if (statusBadgeEl) {
+                    statusBadgeEl.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${isAvail ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`;
+                }
+                const dotEl = document.getElementById("modalStatusDot");
+                if (dotEl) {
+                    dotEl.className = `w-2 h-2 rounded-full ${isAvail ? "bg-white animate-pulse" : "bg-white/70"}`;
+                }
+                const textEl = document.getElementById("modalStatusText");
+                if (textEl) {
+                    textEl.textContent = effectiveState.label;
+                }
             }
 
             function renderModalProductsList() {
@@ -2582,7 +2796,8 @@
                 const waText = document.getElementById("modalWhatsappText");
                 const summaryEl = document.getElementById("modalSelectedSummary");
 
-                const isStoreAvailable = business.status === "Available";
+                const effectiveState = getEffectiveVendorState(business);
+                const isStoreAvailable = effectiveState.isAvailable;
                 const hasInStockProducts = prods.some(p => p.inStock !== false);
                 const requiresSelection = prods.length > 0 && hasInStockProducts;
                 const hasSelection = cartItems.length > 0;
@@ -2612,7 +2827,7 @@
                     waBtn.setAttribute("aria-disabled", "true");
                     waBtn.setAttribute("tabindex", "-1");
                     waBtn.className = "touch-target px-5 sm:px-6 bg-slate-200 text-slate-500 font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 cursor-not-allowed pointer-events-none flex-shrink-0";
-                    if (!isStoreAvailable) waText.textContent = "Store Paused";
+                    if (!isStoreAvailable) waText.textContent = effectiveState.label;
                     else if (!hasInStockProducts && prods.length > 0) waText.textContent = "Out of Stock";
                     else if (requiresSelection && !hasSelection) waText.textContent = "Select an Item";
                     else waText.textContent = "Unavailable";
@@ -2795,6 +3010,8 @@
                     category: document.getElementById("regCategory").value,
                     block: document.getElementById("regBlock").value,
                     status: "Available",
+                    statusMode: "auto",
+                    manualOverrideDate: null,
                     schedule: buildScheduleString(selectedDays, openTime, closeTime),
                     schedule_config: { days: selectedDays, openTime, closeTime },
                     phone,
@@ -2924,7 +3141,7 @@
                     if (dashRemoveBannerBtn) dashRemoveBannerBtn.classList.add("hidden");
                 }
 
-                updateDashboardStatusUI(vendor.status);
+                updateDashboardStatusUI(vendor);
 
                 document.getElementById("dashInputName").value = vendor.name;
                 document.getElementById("dashInputBlock").value = vendor.block || "Block 1";
@@ -2947,14 +3164,49 @@
                 }
             }
 
-            function updateDashboardStatusUI(status) {
+            function updateDashboardStatusUI(vendorOrStatus) {
+                const vendor = typeof vendorOrStatus === "object" && vendorOrStatus ? vendorOrStatus : getEditingVendor();
+                if (!vendor) return;
+
+                const effective = getEffectiveVendorState(vendor);
                 const label = document.getElementById("dashStatusLabel");
-                if (status === "Available") {
-                    label.textContent = "Available (Taking Orders)";
-                    label.className = "text-sm font-bold text-emerald-400";
-                } else {
-                    label.textContent = "Paused / In Class";
-                    label.className = "text-sm font-bold text-rose-400";
+                const modeBadge = document.getElementById("dashStatusModeLabel");
+                const autoBtn = document.getElementById("dashModeAutoBtn");
+                const openBtn = document.getElementById("dashForceOpenBtn");
+                const pausedBtn = document.getElementById("dashForcePausedBtn");
+
+                if (label) {
+                    label.textContent = effective.isAvailable ? "Available (Taking Orders)" : effective.label;
+                    label.className = effective.isAvailable
+                        ? "text-sm font-extrabold text-emerald-400"
+                        : "text-sm font-extrabold text-rose-400";
+                }
+                if (modeBadge) {
+                    if (effective.mode === "manual") {
+                        modeBadge.textContent = "Mode: Manual Override";
+                        modeBadge.className = "text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 whitespace-nowrap";
+                    } else {
+                        modeBadge.textContent = "Mode: Auto Schedule";
+                        modeBadge.className = "text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-emerald-200 whitespace-nowrap";
+                    }
+                }
+
+                const baseBtn = "min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all active:scale-95";
+                const idleBtn = `${baseBtn} bg-white/15 hover:bg-white/25 text-white`;
+                if (autoBtn) {
+                    autoBtn.className = effective.mode === "auto"
+                        ? `${baseBtn} bg-emerald-500 text-slate-950 shadow-sm`
+                        : idleBtn;
+                }
+                if (openBtn) {
+                    openBtn.className = effective.mode === "manual" && effective.isAvailable
+                        ? `${baseBtn} bg-emerald-500 text-slate-950 shadow-sm`
+                        : idleBtn;
+                }
+                if (pausedBtn) {
+                    pausedBtn.className = effective.mode === "manual" && !effective.isAvailable
+                        ? `${baseBtn} bg-rose-500 text-white shadow-sm`
+                        : idleBtn;
                 }
             }
 
@@ -3252,18 +3504,31 @@
                     if (allBanners.length === 0) {
                         bannersList.innerHTML = `<p class="text-xs text-slate-400 col-span-full">No active promo banners yet. Click "+ Upload Admin Promo Banner" above.</p>`;
                     } else {
-                        bannersList.innerHTML = allBanners.map(b => `
-                            <div class="banner-preview-box relative border border-slate-200 bg-slate-900 group">
-                                <img src="${escapeHtml(b.image)}" alt="${escapeHtml(b.title)}" class="banner-preview-img">
-                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-slate-950/40 p-2.5 flex flex-col justify-between text-white">
-                                    <span class="text-[10px] font-bold uppercase bg-emerald-500 text-slate-950 px-2 py-0.5 rounded self-start">${escapeHtml(b.badge)}</span>
-                                    <div class="flex items-center justify-between gap-2">
+                        bannersList.innerHTML = allBanners.map((b, idx) => {
+                            const isFirst = idx === 0;
+                            const isLast = idx === allBanners.length - 1;
+                            const sourceLabel = b.vendorId ? "Seller Banner" : "Admin Banner";
+                            return `<div draggable="true" data-banner-card data-banner-index="${idx}" class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm transition-opacity cursor-grab active:cursor-grabbing">
+                                <div class="banner-preview-box relative bg-slate-900">
+                                    <img src="${escapeHtml(b.image)}" alt="${escapeHtml(b.title)}" class="banner-preview-img pointer-events-none">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-slate-950/45 p-2.5 flex flex-col justify-between text-white pointer-events-none">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[11px] font-extrabold bg-slate-900/90 text-white border border-white/20 px-2 py-0.5 rounded-lg">#${idx + 1}</span>
+                                            <span class="text-[10px] font-bold uppercase bg-emerald-500 text-slate-950 px-2 py-0.5 rounded">${escapeHtml(sourceLabel)}</span>
+                                        </div>
                                         <span class="text-xs font-bold truncate">${escapeHtml(b.title)}</span>
-                                        <button type="button" data-remove-banner="${escapeHtml(b.id)}" data-banner-vendor="${escapeHtml(b.vendorId ?? "")}" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold rounded-lg flex-shrink-0">Remove</button>
                                     </div>
                                 </div>
-                            </div>
-                        `).join("");
+                                <div class="p-2.5 flex flex-wrap items-center justify-between gap-1.5 bg-slate-50 border-t border-slate-200/80">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button type="button" data-banner-move="up" data-banner-index="${idx}" ${isFirst ? "disabled" : ""} aria-label="Move banner ${idx + 1} up" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-[11px] font-bold transition-colors">↑ Up</button>
+                                        <button type="button" data-banner-move="down" data-banner-index="${idx}" ${isLast ? "disabled" : ""} aria-label="Move banner ${idx + 1} down" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-[11px] font-bold transition-colors">↓ Down</button>
+                                        ${!isFirst ? `<button type="button" data-banner-move="top" data-banner-index="${idx}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-600 hover:text-white text-emerald-700 text-[11px] font-bold transition-colors">Set as 1st</button>` : ""}
+                                    </div>
+                                    <button type="button" data-remove-banner="${escapeHtml(b.id)}" data-banner-vendor="${escapeHtml(b.vendorId ?? "")}" class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg flex-shrink-0 transition-colors">Remove</button>
+                                </div>
+                            </div>`;
+                        }).join("");
                     }
                 }
 
@@ -3285,7 +3550,8 @@
                     const stockSummary = prodCount === 0
                         ? ""
                         : ` • ${hasTrackedQty ? `${trackedQtyTotal} units` : "Stock OK"}${outOfStockCount > 0 ? ` (${outOfStockCount} OOS)` : ""}`;
-                    const statusBadge = user.status === "Available" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700";
+                    const effectiveState = getEffectiveVendorState(user);
+                    const statusBadge = effectiveState.isAvailable ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700";
                     const avatarHtml = renderSellerAvatarHtml(user.name, user.logo, "w-9 h-9 rounded-xl", "text-sm");
                     const locationOptionsHtml = CAMPUS_LOCATIONS.map(loc =>
                         `<option value="${escapeHtml(loc)}" ${user.block === loc ? "selected" : ""}>${escapeHtml(loc)}</option>`
@@ -3318,7 +3584,8 @@
                             <span class="text-[11px] text-slate-400">${escapeHtml(user.schedule)}</span>
                         </td>
                         <td class="py-3.5 px-4 text-xs">
-                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${statusBadge}">${escapeHtml(user.status)}</span>
+                            <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${statusBadge}">${escapeHtml(effectiveState.label)}</span>
+                            <span class="block text-[10px] text-slate-400 mt-1">${effectiveState.mode === "manual" ? "Manual Override" : "Auto Schedule"}</span>
                         </td>
                         <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
                             <button type="button" data-open-dashboard="${escapeHtml(user.id)}" class="px-3 py-2 bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 font-bold text-xs rounded-lg transition-colors">Edit Store</button>
@@ -3476,13 +3743,17 @@
                         if (!isAdminSession()) return;
                         const title = document.getElementById("bannerTitleInput").value.trim() || "Campus Announcement";
                         const ok = await mutateAndSync(`Add admin promo banner: ${title}`, () => {
-                            state.adminBanners.unshift({
+                            const nextOrder = getActiveBanners().length + 1;
+                            state.adminBanners.push({
                                 id: generateId("adm"),
                                 title,
-                                image: state.pendingBannerImage
+                                image: state.pendingBannerImage,
+                                order: nextOrder
                             });
+                            normalizeBannerOrders();
                         });
                         if (ok) {
+                            state.currentHeroSlide = 0;
                             closeModal("bannerUploadModal");
                             renderAll();
                             showToast("Admin promo banner published!", "success");
@@ -3491,9 +3762,15 @@
                         const vendor = getEditingVendor();
                         if (!vendor || !canEditVendor(vendor.id)) return;
                         const ok = await mutateAndSync(`Update promo banner for ${vendor.name}`, () => {
-                            getEditingVendor().poster = state.pendingBannerImage;
+                            const target = getEditingVendor();
+                            target.poster = state.pendingBannerImage;
+                            if (target.posterOrder == null) {
+                                target.posterOrder = getActiveBanners().length + 1;
+                            }
+                            normalizeBannerOrders();
                         });
                         if (ok) {
+                            state.currentHeroSlide = 0;
                             closeModal("bannerUploadModal");
                             openDashboard(vendor.id);
                             renderAll();
@@ -3692,19 +3969,39 @@
                         }
                         return;
                     }
-                    if (target.dataset.removeBanner) {
+                    const moveBtn = target.closest("[data-banner-move]");
+                    if (moveBtn) {
                         if (!isAdminSession()) return;
-                        const bannerId = target.dataset.removeBanner;
-                        const vendorId = target.dataset.bannerVendor;
+                        const action = moveBtn.dataset.bannerMove;
+                        const idx = parseInt(moveBtn.dataset.bannerIndex, 10);
+                        if (!Number.isFinite(idx)) return;
+                        if (action === "up") await reorderActiveBanners(idx, idx - 1);
+                        else if (action === "down") await reorderActiveBanners(idx, idx + 1);
+                        else if (action === "top") await reorderActiveBanners(idx, 0);
+                        return;
+                    }
+                    const removeBannerBtn = target.closest("[data-remove-banner]");
+                    if (removeBannerBtn) {
+                        if (!isAdminSession()) return;
+                        const bannerId = removeBannerBtn.dataset.removeBanner;
+                        const vendorId = removeBannerBtn.dataset.bannerVendor;
                         const ok = await mutateAndSync("Remove promo banner", () => {
                             if (vendorId) {
                                 const vendor = state.listings.find(v => String(v.id) === String(vendorId));
-                                if (vendor) vendor.poster = null;
+                                if (vendor) {
+                                    vendor.poster = null;
+                                    vendor.posterOrder = null;
+                                }
                             } else {
                                 state.adminBanners = state.adminBanners.filter(b => String(b.id) !== String(bannerId));
                             }
+                            normalizeBannerOrders();
                         });
-                        if (ok) renderAll();
+                        if (ok) {
+                            state.currentHeroSlide = 0;
+                            renderAll();
+                            showToast("Banner order updated", "info");
+                        }
                         return;
                     }
                     if (target.dataset.adminDeleteUser) {
@@ -3853,18 +4150,37 @@
                     document.getElementById("dashInputWaTemplate").value = DEFAULT_WA_TEMPLATE;
                 });
 
-                document.getElementById("dashToggleStatusBtn").addEventListener("click", async () => {
+                async function applyVendorStatusMode(mode, forcedStatus = null) {
                     const vendor = getEditingVendor();
                     if (!vendor || !canEditVendor(vendor.id)) return;
-                    const ok = await mutateAndSync(`Toggle status for ${vendor.name}`, () => {
+                    const todayDate = getMalaysiaNowInfo().date;
+                    const commitDesc = mode === "auto"
+                        ? `Set auto schedule mode for ${vendor.name}`
+                        : `Set manual status (${forcedStatus}) for ${vendor.name}`;
+                    const ok = await mutateAndSync(commitDesc, () => {
                         const target = getEditingVendor();
-                        target.status = target.status === "Available" ? "Paused / In Class" : "Available";
+                        if (!target) return;
+                        if (mode === "auto") {
+                            target.statusMode = "auto";
+                            target.manualOverrideDate = null;
+                            target.status = getEffectiveVendorState(target).isAvailable ? "Available" : "Paused / In Class";
+                        } else {
+                            target.statusMode = "manual";
+                            target.manualOverrideDate = todayDate;
+                            target.status = forcedStatus === "Available" ? "Available" : "Paused / In Class";
+                        }
                     });
                     if (ok) {
-                        updateDashboardStatusUI(getEditingVendor().status);
+                        updateDashboardStatusUI(getEditingVendor());
                         renderAll();
+                        if (mode === "auto") showToast("Auto schedule mode active.", "success");
+                        else showToast(`Manual override: ${forcedStatus}`, "info");
                     }
-                });
+                }
+
+                document.getElementById("dashModeAutoBtn").addEventListener("click", () => applyVendorStatusMode("auto"));
+                document.getElementById("dashForceOpenBtn").addEventListener("click", () => applyVendorStatusMode("manual", "Available"));
+                document.getElementById("dashForcePausedBtn").addEventListener("click", () => applyVendorStatusMode("manual", "Paused / In Class"));
 
                 document.getElementById("dashSelfDeleteBtn").addEventListener("click", async () => {
                     const vendor = getEditingVendor();
@@ -3955,9 +4271,14 @@
                     const vendor = getEditingVendor();
                     if (!vendor || !canEditVendor(vendor.id)) return;
                     const ok = await mutateAndSync(`Remove promo banner for ${vendor.name}`, () => {
-                        getEditingVendor().poster = null;
+                        const target = getEditingVendor();
+                        if (!target) return;
+                        target.poster = null;
+                        target.posterOrder = null;
+                        normalizeBannerOrders();
                     });
                     if (ok) {
+                        state.currentHeroSlide = 0;
                         openDashboard(vendor.id);
                         renderAll();
                         showToast("Promo banner removed.", "info");
@@ -3982,7 +4303,48 @@
                 });
                 document.getElementById("bannerUploadForm").addEventListener("submit", handleSaveBannerModal);
 
-                // Admin Panel listeners
+                // Admin Panel listeners & Banner Drag-and-Drop Reordering
+                const adminBannersListEl = document.getElementById("adminBannersList");
+                if (adminBannersListEl) {
+                    adminBannersListEl.addEventListener("dragstart", e => {
+                        if (!isAdminSession()) return;
+                        const card = e.target.closest("[data-banner-card]");
+                        if (!card) return;
+                        const idx = parseInt(card.dataset.bannerIndex, 10);
+                        if (!Number.isFinite(idx)) return;
+                        state.draggedBannerIdx = idx;
+                        card.classList.add("opacity-50");
+                        if (e.dataTransfer) {
+                            e.dataTransfer.effectAllowed = "move";
+                            e.dataTransfer.setData("text/plain", String(idx));
+                        }
+                    });
+                    adminBannersListEl.addEventListener("dragover", e => {
+                        if (state.draggedBannerIdx !== null) {
+                            e.preventDefault();
+                            if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+                        }
+                    });
+                    adminBannersListEl.addEventListener("drop", async e => {
+                        const fromIdx = state.draggedBannerIdx;
+                        state.draggedBannerIdx = null;
+                        if (fromIdx === null || !isAdminSession()) return;
+                        e.preventDefault();
+                        const card = e.target.closest("[data-banner-card]");
+                        if (!card) return;
+                        const toIdx = parseInt(card.dataset.bannerIndex, 10);
+                        if (Number.isFinite(toIdx) && toIdx !== fromIdx) {
+                            await reorderActiveBanners(fromIdx, toIdx);
+                        }
+                    });
+                    adminBannersListEl.addEventListener("dragend", () => {
+                        state.draggedBannerIdx = null;
+                        adminBannersListEl.querySelectorAll("[data-banner-card]").forEach(el => {
+                            el.classList.remove("opacity-50");
+                        });
+                    });
+                }
+
                 document.getElementById("adminBlockFilter").addEventListener("change", e => {
                     state.adminBlockFilter = e.target.value;
                     renderAdminPanel();
@@ -4023,6 +4385,52 @@
                 });
             }
 
+            function refreshLiveSellerStatuses() {
+                const todayDate = getMalaysiaNowInfo().date;
+                let resetOccurred = false;
+                state.listings.forEach(v => {
+                    if (v && v.statusMode === "manual" && v.manualOverrideDate && v.manualOverrideDate !== todayDate) {
+                        v.statusMode = "auto";
+                        v.manualOverrideDate = null;
+                        resetOccurred = true;
+                    }
+                });
+                if (resetOccurred) {
+                    saveState();
+                }
+
+                renderFeaturedSection();
+                renderListingsGrid();
+
+                const detailModalEl = document.getElementById("detailModal");
+                if (detailModalEl && !detailModalEl.classList.contains("hidden")) {
+                    const selected = getSelectedBusiness();
+                    if (selected) {
+                        updateDetailModalStatusUI(selected);
+                        updateModalWhatsappLink();
+                    }
+                }
+
+                const dashPageEl = document.getElementById("page-dashboard");
+                if (dashPageEl && !dashPageEl.classList.contains("hidden")) {
+                    const editing = getEditingVendor();
+                    if (editing) updateDashboardStatusUI(editing);
+                }
+
+                const adminPageEl = document.getElementById("page-admin");
+                if (adminPageEl && !adminPageEl.classList.contains("hidden") && isAdminSession()) {
+                    const activeTag = document.activeElement?.tagName;
+                    if (activeTag !== "SELECT" && activeTag !== "INPUT") {
+                        renderAdminPanel();
+                    }
+                }
+            }
+
+            function startLiveStatusTimer() {
+                if (state.statusRefreshTimer) clearInterval(state.statusRefreshTimer);
+                state.statusRefreshTimer = setInterval(refreshLiveSellerStatuses, 30000);
+            }
+
             // =========================================================================
             // 16. BOOTSTRAP
             // =========================================================================
@@ -4033,6 +4441,7 @@
                     renderAll();
                     handleDeepLinkIfNeeded(false);
                     startHeroAutoplay();
+                    startLiveStatusTimer();
                     await ApiService.fetchDirectory();
                     handleDeepLinkIfNeeded(true);
                 } catch (err) {
