@@ -1197,6 +1197,34 @@
                 "Block 6", "Block 7", "Block 8", "Block 9", "Block 10",
                 "Block 11", "Cafe Mahallah"
             ];
+            const LETTER_COLORS = {
+                A: "#059669", // Emerald
+                B: "#2563EB", // Royal Blue
+                C: "#D97706", // Amber
+                D: "#DC2626", // Crimson
+                E: "#7C3AED", // Violet
+                F: "#0891B2", // Cyan
+                G: "#DB2777", // Pink
+                H: "#4F46E5", // Indigo
+                I: "#65A30D", // Lime
+                J: "#EA580C", // Orange
+                K: "#0D9488", // Teal
+                L: "#9333EA", // Purple
+                M: "#E11D48", // Rose
+                N: "#0284C7", // Sky Blue
+                O: "#CA8A04", // Gold
+                P: "#16A34A", // Green
+                Q: "#4338CA", // Deep Indigo
+                R: "#B91C1C", // Dark Red
+                S: "#0F766E", // Deep Teal
+                T: "#C2410C", // Burnt Orange
+                U: "#6D28D9", // Deep Purple
+                V: "#BE185D", // Magenta
+                W: "#1D4ED8", // Cobalt
+                X: "#4D7C0F", // Olive Green
+                Y: "#B45309", // Ochre
+                Z: "#334155"  // Slate
+            };
 
             // TODO (Step 2 - Server & Hash Migration):
             // Move admin credentials and vendor PIN verification into the Cloudflare Worker
@@ -1293,8 +1321,13 @@
             }
 
             function getBusinessInitial(name) {
-                const cleaned = String(name || "").trim();
-                return cleaned ? cleaned.charAt(0).toUpperCase() : "S";
+                const cleaned = String(name || "?").trim();
+                return cleaned ? cleaned.charAt(0).toUpperCase() : "?";
+            }
+
+            function getAvatarBgColor(name) {
+                const letter = getBusinessInitial(name);
+                return LETTER_COLORS[letter] || "#059669";
             }
 
             function getCustomLogoUrl(url) {
@@ -1304,20 +1337,26 @@
             }
 
             function renderSellerAvatarHtml(name, rawLogo, boxClasses = "w-11 h-11 rounded-xl", textSizeClass = "text-base") {
-                const initial = escapeHtml(getBusinessInitial(name));
+                const letter = getBusinessInitial(name);
+                const initial = escapeHtml(letter);
+                const avatarBg = getAvatarBgColor(name);
                 const logoUrl = getCustomLogoUrl(rawLogo);
                 if (!logoUrl) {
-                    return `<div class="${boxClasses} flex-shrink-0 flex items-center justify-center text-white font-extrabold select-none shadow-sm ${textSizeClass}" style="background-color: #059669;" aria-label="${escapeHtml(name || "Store")} avatar">${initial}</div>`;
+                    return `<div class="${boxClasses} flex-shrink-0 flex items-center justify-center text-white font-extrabold select-none shadow-sm ${textSizeClass}" style="background-color: ${avatarBg};" aria-label="${escapeHtml(name || "Store")} avatar">${initial}</div>`;
                 }
                 return `<div class="${boxClasses} relative overflow-hidden border border-slate-100 shadow-sm flex-shrink-0 bg-white p-0.5 flex items-center justify-center">
                     <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(name || "Store")}" data-avatar-img class="w-full h-full object-contain">
-                    <div data-avatar-fallback class="hidden absolute inset-0 flex items-center justify-center text-white font-extrabold select-none ${textSizeClass}" style="background-color: #059669;" aria-hidden="true">${initial}</div>
+                    <div data-avatar-fallback class="hidden absolute inset-0 flex items-center justify-center text-white font-extrabold select-none ${textSizeClass}" style="background-color: ${avatarBg};" aria-hidden="true">${initial}</div>
                 </div>`;
             }
 
             function applyElementAvatar(imgEl, fallbackEl, name, rawLogo) {
                 const initial = getBusinessInitial(name);
-                if (fallbackEl) fallbackEl.textContent = initial;
+                const avatarBg = getAvatarBgColor(name);
+                if (fallbackEl) {
+                    fallbackEl.textContent = initial;
+                    fallbackEl.style.backgroundColor = avatarBg;
+                }
                 const logoUrl = getCustomLogoUrl(rawLogo);
                 if (logoUrl && imgEl) {
                     imgEl.src = logoUrl;
@@ -2035,18 +2074,11 @@
 
             function buildPromoCardHTML(slide) {
                 const interactiveAttrs = slide.vendorId
-                    ? `data-open-detail="${escapeHtml(slide.vendorId)}" tabindex="0" role="button"`
+                    ? `data-open-detail="${escapeHtml(slide.vendorId)}" tabindex="0" role="button" aria-label="View ${escapeHtml(slide.title)}"`
                     : "";
                 const cursorCls = slide.vendorId ? "cursor-pointer group" : "";
-                return `<div ${interactiveAttrs} class="carousell-promo-card bg-slate-900 shadow-md border border-slate-200/70 ${cursorCls}">
+                return `<div ${interactiveAttrs} class="carousell-promo-card bg-slate-100 shadow-md border border-slate-200/70 ${cursorCls}">
                     <img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.title)}" class="carousell-promo-img ${slide.vendorId ? "group-hover:scale-[1.02] transition-transform duration-500" : ""}">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-transparent pointer-events-none flex flex-col justify-end p-3.5 sm:p-5">
-                        <div class="max-w-lg space-y-1">
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider inline-block shadow-sm">${escapeHtml(slide.badge)}</span>
-                            <h2 class="text-sm sm:text-lg font-extrabold text-white leading-snug line-clamp-1 drop-shadow">${escapeHtml(slide.title)}</h2>
-                            <p class="text-[11px] sm:text-xs text-white/90 line-clamp-1 drop-shadow">${escapeHtml(slide.subtitle)}</p>
-                        </div>
-                    </div>
                 </div>`;
             }
 
@@ -2171,6 +2203,7 @@
                 const customLogoUrl = getCustomLogoUrl(item.logo);
                 const coverImg = posterUrl || prodImgUrl || customLogoUrl;
                 const initial = escapeHtml(getBusinessInitial(item.name));
+                const avatarBg = getAvatarBgColor(item.name);
 
                 let priceBadge = "New Store";
                 if (prods.length === 1) {
@@ -2191,14 +2224,14 @@
 
                 const coverContentHtml = coverImg
                     ? `<img src="${escapeHtml(coverImg)}" alt="${escapeHtml(item.name)}" data-avatar-img class="w-full h-full ${coverFitClass} group-hover:scale-105 transition-transform duration-500">
-                       <div data-avatar-fallback class="hidden absolute inset-0 flex items-center justify-center text-white text-5xl font-extrabold select-none" style="background-color: #059669;" aria-hidden="true">${initial}</div>`
-                    : `<div class="w-full h-full flex items-center justify-center text-white text-5xl font-extrabold select-none" style="background-color: #059669;" aria-hidden="true">${initial}</div>`;
+                       <div data-avatar-fallback class="hidden absolute inset-0 flex items-center justify-center text-white text-5xl font-extrabold select-none" style="background-color: ${avatarBg};" aria-hidden="true">${initial}</div>`
+                    : `<div class="w-full h-full flex items-center justify-center text-white text-5xl font-extrabold select-none" style="background-color: ${avatarBg};" aria-hidden="true">${initial}</div>`;
 
                 const sellerAvatarHtml = renderSellerAvatarHtml(item.name, item.logo, "w-11 h-11 rounded-xl", "text-lg");
 
                 return `<article data-open-detail="${escapeHtml(item.id)}" tabindex="0" role="button" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:border-emerald-500/40 transition-all cursor-pointer group flex flex-col justify-between active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <div>
-                        <div class="relative h-44 overflow-hidden ${coverImg ? coverBgClass : 'bg-emerald-600'}">
+                        <div class="relative h-44 overflow-hidden ${coverImg ? coverBgClass : ''}" ${!coverImg ? `style="background-color: ${avatarBg};"` : ""}>
                             ${coverContentHtml}
                             <span class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">${escapeHtml(item.category)}</span>
                             <span class="absolute top-3 right-3 bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-md shadow">${escapeHtml(priceBadge)}</span>
@@ -3848,7 +3881,10 @@
                 document.getElementById("regName").addEventListener("input", e => {
                     if (!state.pendingRegLogo) {
                         const fallbackEl = document.getElementById("regLogoFallback");
-                        if (fallbackEl) fallbackEl.textContent = getBusinessInitial(e.target.value);
+                        if (fallbackEl) {
+                            fallbackEl.textContent = getBusinessInitial(e.target.value);
+                            fallbackEl.style.backgroundColor = getAvatarBgColor(e.target.value);
+                        }
                     }
                 });
                 document.getElementById("regLogoInput").addEventListener("change", async e => {
