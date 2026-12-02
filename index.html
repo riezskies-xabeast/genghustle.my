@@ -39,9 +39,63 @@
             padding-bottom: max(1rem, env(safe-area-inset-bottom));
         }
         #heroCarouselTrack {
-            touch-action: pan-y;
+            touch-action: pan-x pan-y;
             user-select: none;
             -webkit-user-select: none;
+        }
+
+        /* ===== Carousell-Style Promo Banner Carousel ===== */
+        .carousell-promo-track {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            gap: 12px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .carousell-promo-card {
+            flex: 0 0 100%;
+            width: 100%;
+            scroll-snap-align: start;
+            aspect-ratio: 2.2 / 1;
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+        }
+        @media (min-width: 768px) {
+            .carousell-promo-track {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+                overflow: visible;
+                scroll-snap-type: none;
+            }
+            .carousell-promo-track.single-slide {
+                grid-template-columns: 1fr;
+            }
+            .carousell-promo-card {
+                flex: initial;
+                width: 100%;
+            }
+        }
+        .carousell-promo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 14px;
+        }
+        .banner-preview-box {
+            width: 100%;
+            aspect-ratio: 2.2 / 1;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .banner-preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
         }
 
         /* ===== Image Lightbox ===== */
@@ -91,33 +145,60 @@
     <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
     <div id="toastContainer" aria-live="polite" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+    <!-- ==================== TOP NAVIGATION HEADER (TWO-ROW CAROUSELL STYLE) ==================== -->
     <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 transition-all w-full max-w-full overflow-x-hidden">
-        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-1.5 sm:gap-4 min-w-0">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <!-- Row 1: Brand Logo & Action Controls -->
+            <div class="flex items-center justify-between h-14 sm:h-16 gap-2 min-w-0">
 
-                <!-- Branding & Inline SVG Logo -->
+                <!-- Branding & Responsive Logo Slot -->
                 <div class="flex items-center min-w-0">
-                    <a href="#home" data-nav="home" class="flex items-center gap-2 sm:gap-2.5 group touch-target py-1 min-w-0">
-                        <span class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-base sm:text-xl shadow-sm group-hover:scale-105 transition-transform flex-shrink-0" aria-hidden="true">G</span>
+                    <a href="#home" data-nav="home" class="flex items-center gap-2 sm:gap-2.5 group py-1 min-w-0">
+                        <div class="relative w-9 h-9 md:w-[42px] md:h-[42px] rounded-[10px] overflow-hidden flex-shrink-0 bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                            <img src="./assets/logo.png" alt="GengHustle.MY Logo" data-avatar-img class="w-full h-full object-contain">
+                            <span data-avatar-fallback class="hidden absolute inset-0 rounded-[10px] bg-emerald-600 text-white font-extrabold text-base md:text-lg flex items-center justify-center select-none" aria-hidden="true">G</span>
+                        </div>
                         <div class="flex flex-col justify-center min-w-0">
-                            <span class="font-extrabold text-[14px] sm:text-lg text-slate-900 tracking-tight block leading-none whitespace-nowrap">GengHustle<span class="text-emerald-600">.MY</span></span>
+                            <span class="font-extrabold text-[15px] sm:text-lg text-slate-900 tracking-tight block leading-none whitespace-nowrap">GengHustle<span class="text-emerald-600">.MY</span></span>
                             <div class="flex items-center gap-1.5 mt-1 min-w-0">
-                                <span class="text-[10px] font-semibold text-slate-400 tracking-wider uppercase hidden sm:inline whitespace-nowrap">IIUM Pagoh</span>
-                                <span id="dbStatusBadge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap leading-none truncate max-w-[110px] sm:max-w-none">Connecting...</span>
+                                <span class="text-[9px] sm:text-[10px] font-bold text-slate-400 tracking-wider uppercase whitespace-nowrap">IIUM PAGOH</span>
+                                <span id="dbStatusBadge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap leading-none truncate max-w-[90px] sm:max-w-none">Connecting...</span>
                             </div>
                         </div>
                     </a>
                 </div>
 
-                <!-- Global Search & Block Filter (Desktop >= 768px) -->
-                <div class="hidden md:flex flex-1 max-w-xl mx-6 items-center gap-2 min-w-0">
-                    <div class="relative flex-1 min-w-0">
-                        <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
-                        <input type="text" id="desktopSearchInput" placeholder="Search food, runner, carpool, service..." aria-label="Search listings" class="w-full pl-10 pr-4 min-h-[44px] bg-slate-100 hover:bg-slate-200/70 focus:bg-white text-sm rounded-full border border-transparent focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                <!-- Action Controls (Compact icon buttons on mobile, full controls on desktop) -->
+                <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+                    <button type="button" id="syncBtn" class="min-w-[40px] min-h-[40px] w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors" title="Sync Live Database" aria-label="Sync Database">
+                        <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </button>
+
+                    <button type="button" data-open-modal="contactsModal" class="min-w-[40px] min-h-[40px] w-10 h-10 md:w-auto md:h-11 md:px-3 flex items-center justify-center gap-1.5 rounded-xl hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-colors relative" title="Admin & Emergency Contacts" aria-label="Admin & Emergency Contacts">
+                        <i data-lucide="headset" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600"></i>
+                        <span class="hidden md:inline text-xs font-bold">Support</span>
+                    </button>
+
+                    <button type="button" data-open-modal="historyModal" class="min-w-[40px] min-h-[40px] w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors relative" title="Recently Contacted" aria-label="Recently Contacted">
+                        <i data-lucide="clock" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        <span id="historyBadgeDot" class="hidden absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white"></span>
+                    </button>
+
+                    <div id="navAuthArea" class="flex items-center flex-shrink-0"></div>
+                </div>
+            </div>
+
+            <!-- Row 2: Unified Search & Location Bar -->
+            <div class="pb-3 pt-1 border-t border-slate-200/60">
+                <!-- Desktop (>= 768px): Cohesive horizontal pill/bar -->
+                <form id="desktopSearchForm" class="hidden md:flex items-center w-full max-w-[1200px] mx-auto bg-white border border-slate-200 rounded-full shadow-sm hover:border-emerald-300 focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10 transition-all overflow-hidden p-1">
+                    <div class="relative flex-1 min-w-0 flex items-center">
+                        <i data-lucide="search" class="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                        <input type="text" id="desktopSearchInput" placeholder="Search food, runner, carpool, service..." aria-label="Search listings" class="w-full pl-10 pr-3 h-10 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none">
                     </div>
-                    <select id="desktopBlockFilter" aria-label="Filter by location" class="px-4 min-h-[44px] bg-slate-100 hover:bg-slate-200/70 text-xs font-bold text-slate-700 rounded-full border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none cursor-pointer flex-shrink-0">
-                        <option value="All">All Locations</option>
+                    <span class="w-px h-6 bg-slate-200 flex-shrink-0" aria-hidden="true"></span>
+                    <select id="desktopBlockFilter" aria-label="Filter by location" class="px-3.5 h-10 bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer flex-shrink-0 max-w-[210px]">
+                        <option value="All">All Locations / Blocks</option>
                         <option value="Block 1">Block 1</option>
                         <option value="Block 2">Block 2</option>
                         <option value="Block 3">Block 3</option>
@@ -131,54 +212,41 @@
                         <option value="Block 11">Block 11</option>
                         <option value="Cafe Mahallah">Cafe Mahallah</option>
                     </select>
-                </div>
-
-                <!-- Action Controls -->
-                <div class="flex items-center gap-0.5 sm:gap-2 flex-shrink-0">
-                    <button type="button" id="syncBtn" class="touch-target w-9 sm:w-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors" title="Sync Live Database" aria-label="Sync Database">
-                        <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    <button type="submit" id="desktopSearchBtn" class="h-10 px-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center gap-1.5 flex-shrink-0 transition-opacity hover:opacity-95 active:scale-[0.98]" style="background-color: #059669;">
+                        Search
                     </button>
+                </form>
 
-                    <button type="button" data-open-modal="contactsModal" class="touch-target w-9 sm:w-auto sm:px-2.5 flex items-center justify-center gap-1.5 rounded-xl hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-colors relative" title="Admin & Emergency Contacts" aria-label="Admin & Emergency Contacts">
-                        <i data-lucide="headset" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600"></i>
-                        <span class="hidden lg:inline text-xs font-bold">Support</span>
-                    </button>
-
-                    <button type="button" data-open-modal="historyModal" class="touch-target w-9 sm:w-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors relative" title="Recently Contacted" aria-label="Recently Contacted">
-                        <i data-lucide="clock" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-                        <span id="historyBadgeDot" class="hidden absolute top-2.5 right-2.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white"></span>
-                    </button>
-
-                    <div id="navAuthArea" class="flex items-center flex-shrink-0"></div>
-                </div>
+                <!-- Mobile (< 768px): Two stacked full-width rows -->
+                <form id="mobileSearchForm" class="md:hidden w-full flex flex-col gap-2 overflow-x-hidden">
+                    <div class="relative w-full min-w-0">
+                        <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                        <input type="text" id="mobileSearchInput" placeholder="Search food, runner, carpool, service..." aria-label="Search listings" class="w-full min-w-0 pl-9 pr-3 h-[42px] bg-slate-100 focus:bg-white rounded-xl border border-slate-200/80 focus:border-emerald-500 focus:outline-none text-base">
+                    </div>
+                    <div class="flex items-center gap-2 w-full min-w-0">
+                        <select id="mobileBlockFilter" aria-label="Filter by location" class="flex-1 min-w-0 px-3 h-[42px] bg-slate-100 font-bold text-slate-700 rounded-xl border border-slate-200/80 focus:border-emerald-500 focus:bg-white focus:outline-none text-base">
+                            <option value="All">All Locations / Blocks</option>
+                            <option value="Block 1">Block 1</option>
+                            <option value="Block 2">Block 2</option>
+                            <option value="Block 3">Block 3</option>
+                            <option value="Block 4">Block 4</option>
+                            <option value="Block 5">Block 5</option>
+                            <option value="Block 6">Block 6</option>
+                            <option value="Block 7">Block 7</option>
+                            <option value="Block 8">Block 8</option>
+                            <option value="Block 9">Block 9</option>
+                            <option value="Block 10">Block 10</option>
+                            <option value="Block 11">Block 11</option>
+                            <option value="Cafe Mahallah">Cafe Mahallah</option>
+                        </select>
+                        <button type="submit" id="mobileSearchBtn" class="px-5 h-[42px] rounded-xl text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0 transition-opacity hover:opacity-95 active:scale-[0.98]" style="background-color: #059669;">
+                            Search
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </header>
-
-    <!-- ==================== MOBILE DEDICATED SEARCH & LOCATION ROW (< 768px) ==================== -->
-    <div class="md:hidden w-full max-w-full bg-white/95 border-b border-slate-200/80 px-3 py-2.5">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row gap-2 w-full min-w-0">
-            <div class="relative w-full sm:flex-1 min-w-0">
-                <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
-                <input type="text" id="mobileSearchInput" placeholder="Search items, seller..." aria-label="Search listings" class="w-full min-w-0 pl-9 pr-3 min-h-[44px] bg-slate-100 focus:bg-white rounded-xl border border-transparent focus:border-emerald-500 focus:outline-none">
-            </div>
-            <select id="mobileBlockFilter" aria-label="Filter by location" class="w-full sm:w-44 min-w-0 px-3 min-h-[44px] bg-slate-100 font-bold text-slate-700 rounded-xl border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none">
-                <option value="All">All Locations</option>
-                <option value="Block 1">Block 1</option>
-                <option value="Block 2">Block 2</option>
-                <option value="Block 3">Block 3</option>
-                <option value="Block 4">Block 4</option>
-                <option value="Block 5">Block 5</option>
-                <option value="Block 6">Block 6</option>
-                <option value="Block 7">Block 7</option>
-                <option value="Block 8">Block 8</option>
-                <option value="Block 9">Block 9</option>
-                <option value="Block 10">Block 10</option>
-                <option value="Block 11">Block 11</option>
-                <option value="Cafe Mahallah">Cafe Mahallah</option>
-            </select>
-        </div>
-    </div>
 
     <!-- ==================== MAIN CONTAINER ==================== -->
     <main class="max-w-7xl w-full min-w-0 mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex-1">
@@ -186,18 +254,18 @@
         <!-- ==================== HOME PAGE ==================== -->
         <section id="page-home" class="space-y-6 sm:space-y-8">
 
-            <!-- HERO CAROUSEL -->
-            <div id="heroCarouselContainer" class="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-slate-900 text-white shadow-xl block">
-                <div id="heroCarouselTrack" class="relative w-full block"></div>
+            <!-- HERO PROMO BANNER CAROUSEL (CAROUSELL STYLE) -->
+            <div id="heroCarouselContainer" class="relative w-full">
+                <div id="heroCarouselTrack" class="carousell-promo-track hide-scrollbar"></div>
 
-                <button type="button" id="heroPrevBtn" aria-label="Previous Slide" class="touch-target absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-30 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white border border-white/15 flex items-center justify-center backdrop-blur-md shadow-lg transition-all active:scale-95">
+                <button type="button" id="heroPrevBtn" aria-label="Previous Slide" class="hidden md:flex w-10 h-10 rounded-full bg-white hover:bg-emerald-50 text-slate-800 border border-slate-200 shadow-lg items-center justify-center absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 transition-all active:scale-95">
                     <i data-lucide="chevron-left" class="w-5 h-5"></i>
                 </button>
-                <button type="button" id="heroNextBtn" aria-label="Next Slide" class="touch-target absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white border border-white/15 flex items-center justify-center backdrop-blur-md shadow-lg transition-all active:scale-95">
+                <button type="button" id="heroNextBtn" aria-label="Next Slide" class="hidden md:flex w-10 h-10 rounded-full bg-white hover:bg-emerald-50 text-slate-800 border border-slate-200 shadow-lg items-center justify-center absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 transition-all active:scale-95">
                     <i data-lucide="chevron-right" class="w-5 h-5"></i>
                 </button>
 
-                <div id="heroCarouselDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-sm"></div>
+                <div id="heroCarouselDots" class="mt-2.5 flex items-center justify-center gap-1.5"></div>
             </div>
 
             <!-- CATEGORY NAVIGATION -->
@@ -590,6 +658,27 @@
 
                 <!-- RIGHT COLUMN -->
                 <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="image" class="w-5 h-5 text-emerald-600"></i> Promo Carousel Banner
+                            </h3>
+                            <button type="button" id="dashRemoveBannerBtn" class="hidden touch-target text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 rounded-xl transition-colors">
+                                Remove
+                            </button>
+                        </div>
+
+                        <div class="banner-preview-box relative bg-slate-100 border border-slate-200 flex items-center justify-center">
+                            <img id="dashPosterPreview" src="" alt="Promo Banner Preview" class="banner-preview-img hidden">
+                            <span id="dashNoBannerText" class="text-xs text-slate-400 font-medium px-4 text-center">No active promotional banner</span>
+                        </div>
+
+                        <button type="button" id="dashOpenBannerModalBtn" class="touch-target w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.99]">
+                            <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload / Replace Promo Banner
+                        </button>
+                        <p class="text-[11px] text-slate-500">Recommended Banner Size: 1200 × 540 px (Aspect Ratio 2.2:1 / 16:7) • Max 2MB (JPG/PNG/WebP). Auto-fits desktop &amp; mobile carousels.</p>
+                    </div>
+
                     <div class="bg-rose-50/60 rounded-2xl border border-rose-200 p-5 space-y-3">
                         <h4 class="text-sm font-bold text-rose-900 flex items-center gap-1.5">
                             <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i> Danger Zone
@@ -687,6 +776,20 @@
                 </form>
 
                 <div id="adminContactsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- ADMIN HERO BANNERS -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Promo Carousel Banners</h3>
+                        <p class="text-xs text-slate-500">Upload official campus announcements or manage vendor promotional banners</p>
+                    </div>
+                    <button type="button" id="adminOpenBannerModalBtn" class="touch-target px-4 bg-slate-900 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-colors self-start flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Upload Admin Promo Banner
+                    </button>
+                </div>
+                <div id="adminBannersList" class="grid sm:grid-cols-2 md:grid-cols-3 gap-4 pt-2"></div>
             </div>
 
             <!-- REGISTERED ACCOUNTS TABLE -->
@@ -1008,6 +1111,59 @@
         </div>
     </div>
 
+    <!-- BANNER UPLOAD MODAL (SELLER & ADMIN) -->
+    <div id="bannerUploadModal" role="dialog" aria-modal="true" aria-labelledby="bannerUploadModalTitle" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl shadow-2xl relative flex flex-col" style="width: 95vw; max-width: 540px; max-height: 90vh; overflow-y: auto;">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="image" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 id="bannerUploadModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Upload Promo Banner</h3>
+                        <p class="text-[11px] text-slate-500">Auto-fits desktop 2-column &amp; mobile swipe carousels</p>
+                    </div>
+                </div>
+                <button type="button" data-close-modal="bannerUploadModal" aria-label="Close" class="touch-target flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-full">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <form id="bannerUploadForm" class="p-5 space-y-4 safe-bottom">
+                <div id="bannerTitleWrap" class="hidden">
+                    <label for="bannerTitleInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Banner Headline *</label>
+                    <input type="text" id="bannerTitleInput" maxlength="90" placeholder="e.g. Featured Campus Promo / IIUM Pagoh Bazar" class="w-full px-3.5 min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-emerald-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="bannerModalFileInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Select Banner Image *</label>
+                    <input type="file" id="bannerModalFileInput" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200 cursor-pointer">
+                    <p class="mt-2 text-[11px] text-slate-500 leading-relaxed font-medium">Recommended Banner Size: 1200 × 540 px (Aspect Ratio 2.2:1 / 16:7) • Max 2MB (JPG/PNG/WebP). Auto-fits desktop &amp; mobile carousels.</p>
+                </div>
+
+                <div class="space-y-1.5">
+                    <span class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Live Crop Preview (2.2 : 1)</span>
+                    <div class="banner-preview-box relative bg-slate-900 border border-slate-200 flex items-center justify-center">
+                        <img id="bannerModalPreviewImg" src="" alt="Banner crop preview" class="banner-preview-img hidden">
+                        <div id="bannerModalEmptyPreview" class="text-center px-4 space-y-1">
+                            <i data-lucide="upload-cloud" class="w-7 h-7 text-slate-400 mx-auto"></i>
+                            <span class="block text-xs text-slate-400 font-medium">Choose an image to preview how it crops</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="bannerUploadModal" class="touch-target px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">
+                        Cancel
+                    </button>
+                    <button type="submit" id="bannerModalSaveBtn" class="touch-target px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md">
+                        Save &amp; Publish Banner
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- IMAGE LIGHTBOX MODAL -->
     <div id="imageLightbox" role="dialog" aria-modal="true" aria-label="Image viewer" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[70] hidden flex flex-col items-center justify-center p-4 cursor-pointer" tabindex="-1">
         <button type="button" id="lightboxCloseBtn" data-close-modal="imageLightbox" aria-label="Close image viewer" class="absolute top-4 right-4 z-10 touch-target w-11 h-11 bg-white/15 hover:bg-white/25 text-white rounded-full flex items-center justify-center transition-colors">
@@ -1035,6 +1191,7 @@
             ]);
             const ALLOWED_IMAGE_MIME = new Set(["image/png", "image/jpeg", "image/webp"]);
             const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB input guard
+            const MAX_BANNER_BYTES = 2 * 1024 * 1024;  // 2 MB max for promo banners
             const CAMPUS_LOCATIONS = [
                 "Block 1", "Block 2", "Block 3", "Block 4", "Block 5",
                 "Block 6", "Block 7", "Block 8", "Block 9", "Block 10",
@@ -1092,6 +1249,8 @@
                 activePage: "home",
                 pendingRegLogo: "",
                 pendingProdImage: "",
+                pendingBannerImage: "",
+                bannerUploadMode: "vendor",
                 currentHeroSlide: 0,
                 heroInterval: null,
                 editingVendorId: null,
@@ -1765,7 +1924,7 @@
             // =========================================================================
             // 8. IMAGE COMPRESSION & VALIDATION
             // =========================================================================
-            function compressImageFile(file, maxWidth = 700) {
+            function compressImageFile(file, maxWidth = 700, maxBytes = MAX_UPLOAD_BYTES) {
                 return new Promise((resolve, reject) => {
                     if (!file) {
                         reject(new Error("No file selected."));
@@ -1775,8 +1934,9 @@
                         reject(new Error("Please upload a PNG, JPG, or WEBP image."));
                         return;
                     }
-                    if (file.size > MAX_UPLOAD_BYTES) {
-                        reject(new Error("Image is too large (max 10 MB)."));
+                    if (file.size > maxBytes) {
+                        const mbLabel = Math.round((maxBytes / (1024 * 1024)) * 10) / 10;
+                        reject(new Error(`Image is too large (max ${mbLabel} MB).`));
                         return;
                     }
 
@@ -1825,13 +1985,13 @@
 
                 if (isAdminSession()) {
                     if (adminSwitchBtn) adminSwitchBtn.classList.remove("hidden");
-                    navArea.innerHTML = `<button type="button" data-nav="admin" class="touch-target inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs rounded-xl shadow-sm transition-all whitespace-nowrap"><i data-lucide="shield" class="w-4 h-4 flex-shrink-0"></i><span>Admin</span></button>`;
+                    navArea.innerHTML = `<button type="button" data-nav="admin" aria-label="Admin Panel" class="min-w-[40px] min-h-[40px] h-10 md:h-11 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs rounded-xl shadow-sm transition-all whitespace-nowrap"><i data-lucide="shield" class="w-4 h-4 flex-shrink-0"></i><span class="hidden min-[380px]:inline">Admin</span></button>`;
                 } else if (state.session && state.session.role === "vendor") {
                     if (adminSwitchBtn) adminSwitchBtn.classList.add("hidden");
-                    navArea.innerHTML = `<button type="button" data-open-dashboard="${escapeHtml(state.session.vendorId)}" class="touch-target inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl transition-all whitespace-nowrap"><i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i><span>My Store</span></button>`;
+                    navArea.innerHTML = `<button type="button" data-open-dashboard="${escapeHtml(state.session.vendorId)}" aria-label="My Store Dashboard" class="min-w-[40px] min-h-[40px] h-10 md:h-11 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl transition-all whitespace-nowrap"><i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i><span class="hidden min-[380px]:inline">My Store</span></button>`;
                 } else {
                     if (adminSwitchBtn) adminSwitchBtn.classList.add("hidden");
-                    navArea.innerHTML = `<button type="button" data-open-auth="login" class="touch-target inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all whitespace-nowrap"><i data-lucide="user" class="w-4 h-4 flex-shrink-0"></i><span class="hidden sm:inline">Login / Register</span><span class="sm:hidden">Login</span></button>`;
+                    navArea.innerHTML = `<button type="button" data-open-auth="login" aria-label="Seller Login or Register" class="min-w-[40px] min-h-[40px] h-10 md:h-11 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all whitespace-nowrap"><i data-lucide="user" class="w-4 h-4 flex-shrink-0"></i><span class="hidden md:inline">Seller Login</span><span class="hidden min-[380px]:inline md:hidden">Login</span></button>`;
                 }
             }
 
@@ -1869,6 +2029,43 @@
                 return slides;
             }
 
+            function isDesktopCarouselViewport() {
+                return window.matchMedia("(min-width: 768px)").matches;
+            }
+
+            function buildPromoCardHTML(slide) {
+                const interactiveAttrs = slide.vendorId
+                    ? `data-open-detail="${escapeHtml(slide.vendorId)}" tabindex="0" role="button"`
+                    : "";
+                const cursorCls = slide.vendorId ? "cursor-pointer group" : "";
+                return `<div ${interactiveAttrs} class="carousell-promo-card bg-slate-900 shadow-md border border-slate-200/70 ${cursorCls}">
+                    <img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.title)}" class="carousell-promo-img ${slide.vendorId ? "group-hover:scale-[1.02] transition-transform duration-500" : ""}">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-transparent pointer-events-none flex flex-col justify-end p-3.5 sm:p-5">
+                        <div class="max-w-lg space-y-1">
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider inline-block shadow-sm">${escapeHtml(slide.badge)}</span>
+                            <h2 class="text-sm sm:text-lg font-extrabold text-white leading-snug line-clamp-1 drop-shadow">${escapeHtml(slide.title)}</h2>
+                            <p class="text-[11px] sm:text-xs text-white/90 line-clamp-1 drop-shadow">${escapeHtml(slide.subtitle)}</p>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            function syncHeroDotsUI(totalSlides) {
+                const dots = document.getElementById("heroCarouselDots");
+                if (!dots) return;
+                if (totalSlides <= 1) {
+                    dots.classList.add("hidden");
+                    dots.innerHTML = "";
+                    return;
+                }
+                dots.classList.remove("hidden");
+                dots.innerHTML = Array.from({ length: totalSlides }, (_, idx) => {
+                    const isActive = idx === state.currentHeroSlide;
+                    const dotClass = isActive ? "w-6 bg-emerald-600" : "w-2 bg-slate-300 hover:bg-slate-400";
+                    return `<button type="button" data-slide-idx="${idx}" aria-label="Go to slide ${idx + 1}" class="h-2 rounded-full transition-all ${dotClass}"></button>`;
+                }).join("");
+            }
+
             function renderHeroCarousel() {
                 const track = document.getElementById("heroCarouselTrack");
                 const dots = document.getElementById("heroCarouselDots");
@@ -1878,9 +2075,10 @@
 
                 const slides = getActiveBanners();
                 if (slides.length === 0) {
-                    track.innerHTML = `<div class="w-full min-h-[220px] sm:min-h-[320px] px-12 py-6 sm:p-12 relative z-10 flex flex-col items-start justify-center bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900">
+                    track.classList.add("single-slide");
+                    track.innerHTML = `<div class="col-span-full w-full rounded-[14px] min-h-[190px] sm:min-h-[240px] px-6 py-6 sm:px-10 sm:py-9 relative z-10 flex flex-col items-start justify-center bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white shadow-lg">
                         <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-2.5">IIUM Pagoh Directory</span>
-                        <h1 class="text-lg sm:text-4xl font-extrabold tracking-tight text-white max-w-2xl leading-snug">Support All Studentpreneurs in IIUM Pagoh</h1>
+                        <h1 class="text-lg sm:text-3xl font-extrabold tracking-tight text-white max-w-2xl leading-snug">Support All Studentpreneurs in IIUM Pagoh</h1>
                         <p class="text-slate-300 text-xs sm:text-sm mt-1.5 max-w-xl line-clamp-2 sm:line-clamp-none">Direct WhatsApp ordering with zero middleman fees. Swipe announcements or register your campus store in 30 seconds!</p>
                         <div class="mt-4 flex flex-wrap gap-2 w-full sm:w-auto">
                             <button type="button" data-filter-cat="All" class="touch-target px-4 sm:px-5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition-all">Browse Directory</button>
@@ -1889,56 +2087,57 @@
                     </div>`;
                     dots.classList.add("hidden");
                     dots.innerHTML = "";
-                    if (prevBtn) prevBtn.classList.add("hidden");
-                    if (nextBtn) nextBtn.classList.add("hidden");
+                    if (prevBtn) prevBtn.classList.toggle("md:flex", false);
+                    if (nextBtn) nextBtn.classList.toggle("md:flex", false);
                     return;
-                }
-
-                if (prevBtn) {
-                    prevBtn.classList.toggle("hidden", slides.length <= 1);
-                    prevBtn.className = `touch-target absolute left-2 sm:left-3 bottom-2.5 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/15 flex items-center justify-center backdrop-blur-md shadow-lg transition-all active:scale-95 ${slides.length <= 1 ? "hidden" : ""}`;
-                }
-                if (nextBtn) {
-                    nextBtn.classList.toggle("hidden", slides.length <= 1);
-                    nextBtn.className = `touch-target absolute right-2 sm:right-3 bottom-2.5 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/15 flex items-center justify-center backdrop-blur-md shadow-lg transition-all active:scale-95 ${slides.length <= 1 ? "hidden" : ""}`;
                 }
 
                 if (state.currentHeroSlide >= slides.length || state.currentHeroSlide < 0) {
                     state.currentHeroSlide = 0;
                 }
-                const active = slides[state.currentHeroSlide];
-                const actionBtnHtml = active.vendorId
-                    ? `<button type="button" data-open-detail="${escapeHtml(active.vendorId)}" class="touch-target px-4 bg-white text-slate-900 hover:bg-emerald-400 font-bold text-xs rounded-xl transition-all shadow flex-shrink-0">View Store &amp; Menu</button>`
-                    : "";
 
-                track.innerHTML = `<div class="w-full flex flex-col">
-                    <div class="banner-aspect-frame bg-slate-950 relative overflow-hidden">
-                        <img src="${escapeHtml(active.image)}" alt="${escapeHtml(active.title)}" class="banner-full-display pointer-events-none">
-                    </div>
-                    <div class="bg-slate-900 border-t border-white/10 px-4 pt-3 pb-14 sm:px-6 sm:py-3.5 sm:pb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <div class="min-w-0 space-y-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-2.5 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider inline-block shadow">${escapeHtml(active.badge)}</span>
-                                <h2 class="text-sm sm:text-xl font-extrabold text-white leading-tight truncate">${escapeHtml(active.title)}</h2>
-                            </div>
-                            <p class="text-xs text-slate-300 line-clamp-1">${escapeHtml(active.subtitle)}</p>
-                        </div>
-                        ${actionBtnHtml}
-                    </div>
-                </div>`;
+                const isDesktop = isDesktopCarouselViewport();
+                track.classList.toggle("single-slide", slides.length === 1);
 
-                dots.classList.remove("hidden");
-                dots.innerHTML = slides.map((_, idx) => {
-                    const dotClass = idx === state.currentHeroSlide ? "w-7 bg-emerald-400" : "w-2.5 bg-white/60 hover:bg-white";
-                    return `<button type="button" data-slide-idx="${idx}" aria-label="Go to slide ${idx + 1}" class="h-2.5 rounded-full transition-all ${dotClass}"></button>`;
-                }).join("");
+                if (isDesktop) {
+                    const visibleSlides = slides.length === 1
+                        ? [slides[0]]
+                        : [slides[state.currentHeroSlide], slides[(state.currentHeroSlide + 1) % slides.length]];
+                    track.innerHTML = visibleSlides.map(buildPromoCardHTML).join("");
+                } else {
+                    track.innerHTML = slides.map(buildPromoCardHTML).join("");
+                    requestAnimationFrame(() => {
+                        if (track.clientWidth > 0) {
+                            const slideWidth = track.clientWidth + 12;
+                            track.scrollTo({ left: state.currentHeroSlide * slideWidth, behavior: "auto" });
+                        }
+                    });
+                }
+
+                const showArrows = slides.length > 1;
+                if (prevBtn) prevBtn.classList.toggle("md:flex", showArrows);
+                if (nextBtn) nextBtn.classList.toggle("md:flex", showArrows);
+
+                syncHeroDotsUI(slides.length);
+            }
+
+            function scrollMobileCarouselTo(idx) {
+                const track = document.getElementById("heroCarouselTrack");
+                if (!track || track.clientWidth === 0) return;
+                const slideWidth = track.clientWidth + 12;
+                track.scrollTo({ left: idx * slideWidth, behavior: "smooth" });
             }
 
             function nextHeroSlide(resetTimer = false) {
                 const slides = getActiveBanners();
                 if (slides.length <= 1) return;
                 state.currentHeroSlide = (state.currentHeroSlide + 1) % slides.length;
-                renderHeroCarousel();
+                if (isDesktopCarouselViewport()) {
+                    renderHeroCarousel();
+                } else {
+                    scrollMobileCarouselTo(state.currentHeroSlide);
+                    syncHeroDotsUI(slides.length);
+                }
                 if (resetTimer) startHeroAutoplay();
             }
 
@@ -1946,7 +2145,12 @@
                 const slides = getActiveBanners();
                 if (slides.length <= 1) return;
                 state.currentHeroSlide = (state.currentHeroSlide - 1 + slides.length) % slides.length;
-                renderHeroCarousel();
+                if (isDesktopCarouselViewport()) {
+                    renderHeroCarousel();
+                } else {
+                    scrollMobileCarouselTo(state.currentHeroSlide);
+                    syncHeroDotsUI(slides.length);
+                }
                 if (resetTimer) startHeroAutoplay();
             }
 
@@ -2666,6 +2870,21 @@
 
                 document.getElementById("dashOnboardingBanner").classList.toggle("hidden", (vendor.products || []).length > 0);
 
+                const dashPosterImg = document.getElementById("dashPosterPreview");
+                const dashNoBannerTxt = document.getElementById("dashNoBannerText");
+                const dashRemoveBannerBtn = document.getElementById("dashRemoveBannerBtn");
+                if (vendor.poster && dashPosterImg) {
+                    dashPosterImg.src = sanitizeImageUrl(vendor.poster);
+                    dashPosterImg.classList.remove("hidden");
+                    if (dashNoBannerTxt) dashNoBannerTxt.classList.add("hidden");
+                    if (dashRemoveBannerBtn) dashRemoveBannerBtn.classList.remove("hidden");
+                } else if (dashPosterImg) {
+                    dashPosterImg.src = "";
+                    dashPosterImg.classList.add("hidden");
+                    if (dashNoBannerTxt) dashNoBannerTxt.classList.remove("hidden");
+                    if (dashRemoveBannerBtn) dashRemoveBannerBtn.classList.add("hidden");
+                }
+
                 updateDashboardStatusUI(vendor.status);
 
                 document.getElementById("dashInputName").value = vendor.name;
@@ -2948,6 +3167,7 @@
 
                 const tbody = document.getElementById("adminUsersTableBody");
                 const badge = document.getElementById("adminTotalUsersBadge");
+                const bannersList = document.getElementById("adminBannersList");
                 const contactsGrid = document.getElementById("adminContactsGrid");
 
                 badge.textContent = state.adminBlockFilter === "All"
@@ -2986,6 +3206,26 @@
                             </div>
                         </div>`;
                     }).join("");
+                }
+
+                if (bannersList) {
+                    const allBanners = getActiveBanners();
+                    if (allBanners.length === 0) {
+                        bannersList.innerHTML = `<p class="text-xs text-slate-400 col-span-full">No active promo banners yet. Click "+ Upload Admin Promo Banner" above.</p>`;
+                    } else {
+                        bannersList.innerHTML = allBanners.map(b => `
+                            <div class="banner-preview-box relative border border-slate-200 bg-slate-900 group">
+                                <img src="${escapeHtml(b.image)}" alt="${escapeHtml(b.title)}" class="banner-preview-img">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-slate-950/40 p-2.5 flex flex-col justify-between text-white">
+                                    <span class="text-[10px] font-bold uppercase bg-emerald-500 text-slate-950 px-2 py-0.5 rounded self-start">${escapeHtml(b.badge)}</span>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold truncate">${escapeHtml(b.title)}</span>
+                                        <button type="button" data-remove-banner="${escapeHtml(b.id)}" data-banner-vendor="${escapeHtml(b.vendorId ?? "")}" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold rounded-lg flex-shrink-0">Remove</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join("");
+                    }
                 }
 
                 const filteredUsers = state.adminBlockFilter === "All"
@@ -3134,6 +3374,99 @@
                 }
             }
 
+            function openBannerUploadModal(mode = "vendor") {
+                state.bannerUploadMode = mode === "admin" ? "admin" : "vendor";
+                state.pendingBannerImage = "";
+
+                const titleEl = document.getElementById("bannerUploadModalTitle");
+                const titleWrap = document.getElementById("bannerTitleWrap");
+                const titleInput = document.getElementById("bannerTitleInput");
+                const fileInput = document.getElementById("bannerModalFileInput");
+                const previewImg = document.getElementById("bannerModalPreviewImg");
+                const emptyPreview = document.getElementById("bannerModalEmptyPreview");
+
+                if (fileInput) fileInput.value = "";
+
+                if (state.bannerUploadMode === "admin") {
+                    if (!isAdminSession()) return;
+                    titleEl.textContent = "Upload Admin Promo Banner";
+                    titleWrap.classList.remove("hidden");
+                    titleInput.required = true;
+                    titleInput.value = "";
+                    previewImg.src = "";
+                    previewImg.classList.add("hidden");
+                    emptyPreview.classList.remove("hidden");
+                } else {
+                    const vendor = getEditingVendor();
+                    if (!vendor || !canEditVendor(vendor.id)) return;
+                    titleEl.textContent = "Upload Store Promo Banner";
+                    titleWrap.classList.add("hidden");
+                    titleInput.required = false;
+                    titleInput.value = "";
+                    if (vendor.poster) {
+                        state.pendingBannerImage = sanitizeImageUrl(vendor.poster, "");
+                    }
+                    if (state.pendingBannerImage) {
+                        previewImg.src = state.pendingBannerImage;
+                        previewImg.classList.remove("hidden");
+                        emptyPreview.classList.add("hidden");
+                    } else {
+                        previewImg.src = "";
+                        previewImg.classList.add("hidden");
+                        emptyPreview.classList.remove("hidden");
+                    }
+                }
+
+                openModal("bannerUploadModal");
+                refreshIcons();
+            }
+
+            async function handleSaveBannerModal(e) {
+                e.preventDefault();
+                if (!state.pendingBannerImage) {
+                    showToast("Please select a banner image first.", "error");
+                    return;
+                }
+
+                const saveBtn = document.getElementById("bannerModalSaveBtn");
+                saveBtn.disabled = true;
+                saveBtn.textContent = "Publishing...";
+
+                try {
+                    if (state.bannerUploadMode === "admin") {
+                        if (!isAdminSession()) return;
+                        const title = document.getElementById("bannerTitleInput").value.trim() || "Campus Announcement";
+                        const ok = await mutateAndSync(`Add admin promo banner: ${title}`, () => {
+                            state.adminBanners.unshift({
+                                id: generateId("adm"),
+                                title,
+                                image: state.pendingBannerImage
+                            });
+                        });
+                        if (ok) {
+                            closeModal("bannerUploadModal");
+                            renderAll();
+                            showToast("Admin promo banner published!", "success");
+                        }
+                    } else {
+                        const vendor = getEditingVendor();
+                        if (!vendor || !canEditVendor(vendor.id)) return;
+                        const ok = await mutateAndSync(`Update promo banner for ${vendor.name}`, () => {
+                            getEditingVendor().poster = state.pendingBannerImage;
+                        });
+                        if (ok) {
+                            closeModal("bannerUploadModal");
+                            openDashboard(vendor.id);
+                            renderAll();
+                            showToast("Store promo banner published!", "success");
+                        }
+                    }
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = "Save & Publish Banner";
+                }
+            }
+
             // =========================================================================
             // 15. EVENT WIRING & DELEGATION
             // =========================================================================
@@ -3169,7 +3502,7 @@
                         return;
                     }
 
-                    const target = e.target.closest("[data-nav], [data-filter-cat], [data-open-modal], [data-close-modal], [data-open-auth], [data-open-dashboard], [data-open-detail], [data-action], [data-slide-idx], [data-qty-inc], [data-qty-dec], [data-toggle-product], [data-prod-action], [data-token], [data-admin-contact], [data-admin-delete-user]");
+                    const target = e.target.closest("[data-nav], [data-filter-cat], [data-open-modal], [data-close-modal], [data-open-auth], [data-open-dashboard], [data-open-detail], [data-action], [data-slide-idx], [data-qty-inc], [data-qty-dec], [data-toggle-product], [data-prod-action], [data-token], [data-admin-contact], [data-remove-banner], [data-admin-delete-user]");
 
                     // Close modal on backdrop click
                     if (!target && e.target.matches("[role='dialog']")) {
@@ -3214,7 +3547,12 @@
                     }
                     if (target.dataset.slideIdx !== undefined) {
                         state.currentHeroSlide = Number(target.dataset.slideIdx) || 0;
-                        renderHeroCarousel();
+                        if (isDesktopCarouselViewport()) {
+                            renderHeroCarousel();
+                        } else {
+                            scrollMobileCarouselTo(state.currentHeroSlide);
+                            syncHeroDotsUI(getActiveBanners().length);
+                        }
                         startHeroAutoplay();
                         return;
                     }
@@ -3315,6 +3653,21 @@
                         }
                         return;
                     }
+                    if (target.dataset.removeBanner) {
+                        if (!isAdminSession()) return;
+                        const bannerId = target.dataset.removeBanner;
+                        const vendorId = target.dataset.bannerVendor;
+                        const ok = await mutateAndSync("Remove promo banner", () => {
+                            if (vendorId) {
+                                const vendor = state.listings.find(v => String(v.id) === String(vendorId));
+                                if (vendor) vendor.poster = null;
+                            } else {
+                                state.adminBanners = state.adminBanners.filter(b => String(b.id) !== String(bannerId));
+                            }
+                        });
+                        if (ok) renderAll();
+                        return;
+                    }
                     if (target.dataset.adminDeleteUser) {
                         if (!isAdminSession()) return;
                         const userId = target.dataset.adminDeleteUser;
@@ -3339,11 +3692,27 @@
                     }
                 });
 
-                // Search & Block filters
+                // Search & Block filters (live + explicit Search button submit)
                 document.getElementById("desktopSearchInput").addEventListener("input", e => handleSearch(e.target.value));
                 document.getElementById("mobileSearchInput").addEventListener("input", e => handleSearch(e.target.value));
                 document.getElementById("desktopBlockFilter").addEventListener("change", e => handleBlockFilter(e.target.value));
                 document.getElementById("mobileBlockFilter").addEventListener("change", e => handleBlockFilter(e.target.value));
+                document.getElementById("desktopSearchForm").addEventListener("submit", e => {
+                    e.preventDefault();
+                    const q = document.getElementById("desktopSearchInput").value;
+                    const blk = document.getElementById("desktopBlockFilter").value;
+                    state.activeBlock = blk;
+                    document.getElementById("mobileBlockFilter").value = blk;
+                    handleSearch(q);
+                });
+                document.getElementById("mobileSearchForm").addEventListener("submit", e => {
+                    e.preventDefault();
+                    const q = document.getElementById("mobileSearchInput").value;
+                    const blk = document.getElementById("mobileBlockFilter").value;
+                    state.activeBlock = blk;
+                    document.getElementById("desktopBlockFilter").value = blk;
+                    handleSearch(q);
+                });
                 document.getElementById("listingsGrid").addEventListener("click", e => {
                     if (e.target.closest("#resetFiltersBtn")) resetAllFilters();
                 });
@@ -3353,24 +3722,33 @@
                 document.getElementById("heroPrevBtn").addEventListener("click", () => prevHeroSlide(true));
                 document.getElementById("heroNextBtn").addEventListener("click", () => nextHeroSlide(true));
 
-                // Carousel Touch Swipe
+                // Mobile scroll-snap dot sync & responsive breakpoint re-render
                 const track = document.getElementById("heroCarouselTrack");
-                track.addEventListener("touchstart", e => {
-                    const t = e.changedTouches?.[0];
-                    if (!t) return;
-                    state.touch.startX = t.screenX;
-                    state.touch.startY = t.screenY;
+                let carouselScrollTimer = null;
+                track.addEventListener("scroll", () => {
+                    if (isDesktopCarouselViewport()) return;
+                    if (carouselScrollTimer) clearTimeout(carouselScrollTimer);
+                    carouselScrollTimer = setTimeout(() => {
+                        if (track.clientWidth <= 0) return;
+                        const slideWidth = track.clientWidth + 12;
+                        const slidesCount = getActiveBanners().length;
+                        if (slidesCount <= 1) return;
+                        const nearest = Math.max(0, Math.min(slidesCount - 1, Math.round(track.scrollLeft / slideWidth)));
+                        if (nearest !== state.currentHeroSlide) {
+                            state.currentHeroSlide = nearest;
+                            syncHeroDotsUI(slidesCount);
+                        }
+                    }, 80);
                 }, { passive: true });
-                track.addEventListener("touchend", e => {
-                    const t = e.changedTouches?.[0];
-                    if (!t) return;
-                    const dx = t.screenX - state.touch.startX;
-                    const dy = t.screenY - state.touch.startY;
-                    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-                        if (dx < 0) nextHeroSlide(true);
-                        else prevHeroSlide(true);
+
+                let lastIsDesktopCarousel = isDesktopCarouselViewport();
+                window.addEventListener("resize", () => {
+                    const nowDesktop = isDesktopCarouselViewport();
+                    if (nowDesktop !== lastIsDesktopCarousel) {
+                        lastIsDesktopCarousel = nowDesktop;
+                        renderHeroCarousel();
                     }
-                }, { passive: true });
+                });
 
                 // Modal & Auth listeners
                 document.getElementById("modalCustomerNotes").addEventListener("input", updateModalWhatsappLink);
@@ -3527,6 +3905,40 @@
                         e.target.value = "";
                     }
                 });
+
+                // Seller & Admin Promo Banner Upload Modal listeners
+                document.getElementById("dashOpenBannerModalBtn").addEventListener("click", () => openBannerUploadModal("vendor"));
+                document.getElementById("adminOpenBannerModalBtn").addEventListener("click", () => openBannerUploadModal("admin"));
+                document.getElementById("dashRemoveBannerBtn").addEventListener("click", async () => {
+                    const vendor = getEditingVendor();
+                    if (!vendor || !canEditVendor(vendor.id)) return;
+                    const ok = await mutateAndSync(`Remove promo banner for ${vendor.name}`, () => {
+                        getEditingVendor().poster = null;
+                    });
+                    if (ok) {
+                        openDashboard(vendor.id);
+                        renderAll();
+                        showToast("Promo banner removed.", "info");
+                    }
+                });
+                document.getElementById("bannerModalFileInput").addEventListener("change", async e => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                        const compressed = await compressImageFile(file, 1200, MAX_BANNER_BYTES);
+                        state.pendingBannerImage = compressed;
+                        const previewImg = document.getElementById("bannerModalPreviewImg");
+                        const emptyPreview = document.getElementById("bannerModalEmptyPreview");
+                        previewImg.src = compressed;
+                        previewImg.classList.remove("hidden");
+                        emptyPreview.classList.add("hidden");
+                    } catch (err) {
+                        showToast(err.message, "error");
+                    } finally {
+                        e.target.value = "";
+                    }
+                });
+                document.getElementById("bannerUploadForm").addEventListener("submit", handleSaveBannerModal);
 
                 // Admin Panel listeners
                 document.getElementById("adminBlockFilter").addEventListener("change", e => {
