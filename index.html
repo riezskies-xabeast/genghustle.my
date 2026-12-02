@@ -2252,24 +2252,60 @@
                 normalizeBannerOrders();
             }
 
+            async function moveAdminBannerByAction(index, action) {
+                normalizeBannerOrders();
+                const currentBanners = getActiveBanners();
+                if (!Number.isInteger(index) || index < 0 || index >= currentBanners.length) {
+                    return false;
+                }
+                if (action === "up" && index <= 0) return false;
+                if (action === "down" && index >= currentBanners.length - 1) return false;
+                if (action === "top" && index <= 0) return false;
+
+                const ok = await mutateAndSync("Reorder promo banners", () => {
+                    normalizeBannerOrders();
+                    const banners = getActiveBanners();
+                    if (index < 0 || index >= banners.length) return;
+                    if (action === "up" && index > 0) {
+                        [banners[index], banners[index - 1]] = [banners[index - 1], banners[index]];
+                    } else if (action === "down" && index < banners.length - 1) {
+                        [banners[index], banners[index + 1]] = [banners[index + 1], banners[index]];
+                    } else if (action === "top" && index > 0) {
+                        const [picked] = banners.splice(index, 1);
+                        banners.unshift(picked);
+                    }
+                    applyBannerOrdersToState(banners);
+                });
+                if (ok) {
+                    state.currentHeroSlide = 0;
+                    renderAdminPanel();
+                    renderHeroCarousel();
+                    refreshIcons();
+                    showToast("Banner order updated", "success");
+                }
+                return ok;
+            }
+
             async function reorderActiveBanners(fromIdx, toIdx) {
+                normalizeBannerOrders();
                 const slides = getActiveBanners();
                 if (fromIdx < 0 || toIdx < 0 || fromIdx >= slides.length || toIdx >= slides.length || fromIdx === toIdx) {
                     return false;
                 }
-                const [moved] = slides.splice(fromIdx, 1);
-                slides.splice(toIdx, 0, moved);
 
                 const ok = await mutateAndSync("Reorder promo banners", () => {
+                    normalizeBannerOrders();
                     const freshSlides = getActiveBanners();
-                    if (fromIdx >= freshSlides.length || toIdx >= freshSlides.length) return;
+                    if (fromIdx < 0 || toIdx < 0 || fromIdx >= freshSlides.length || toIdx >= freshSlides.length) return;
                     const [freshMoved] = freshSlides.splice(fromIdx, 1);
                     freshSlides.splice(toIdx, 0, freshMoved);
                     applyBannerOrdersToState(freshSlides);
                 });
                 if (ok) {
                     state.currentHeroSlide = 0;
-                    renderAll();
+                    renderAdminPanel();
+                    renderHeroCarousel();
+                    refreshIcons();
                     showToast("Banner order updated", "success");
                 }
                 return ok;
@@ -3500,6 +3536,7 @@
                 }
 
                 if (bannersList) {
+                    normalizeBannerOrders();
                     const allBanners = getActiveBanners();
                     if (allBanners.length === 0) {
                         bannersList.innerHTML = `<p class="text-xs text-slate-400 col-span-full">No active promo banners yet. Click "+ Upload Admin Promo Banner" above.</p>`;
@@ -3818,7 +3855,7 @@
                         return;
                     }
 
-                    const target = e.target.closest("[data-nav], [data-filter-cat], [data-open-modal], [data-close-modal], [data-open-auth], [data-open-dashboard], [data-open-detail], [data-action], [data-slide-idx], [data-qty-inc], [data-qty-dec], [data-toggle-product], [data-prod-action], [data-token], [data-admin-contact], [data-remove-banner], [data-admin-delete-user]");
+                    const target = e.target.closest("[data-nav], [data-filter-cat], [data-open-modal], [data-close-modal], [data-open-auth], [data-open-dashboard], [data-open-detail], [data-action], [data-slide-idx], [data-qty-inc], [data-qty-dec], [data-toggle-product], [data-prod-action], [data-token], [data-admin-contact], [data-banner-move], [data-remove-banner], [data-admin-delete-user]");
 
                     // Close modal on backdrop click
                     if (!target && e.target.matches("[role='dialog']")) {
@@ -3971,13 +4008,12 @@
                     }
                     const moveBtn = target.closest("[data-banner-move]");
                     if (moveBtn) {
+                        e.stopPropagation();
                         if (!isAdminSession()) return;
                         const action = moveBtn.dataset.bannerMove;
                         const idx = parseInt(moveBtn.dataset.bannerIndex, 10);
                         if (!Number.isFinite(idx)) return;
-                        if (action === "up") await reorderActiveBanners(idx, idx - 1);
-                        else if (action === "down") await reorderActiveBanners(idx, idx + 1);
-                        else if (action === "top") await reorderActiveBanners(idx, 0);
+                        await moveAdminBannerByAction(idx, action);
                         return;
                     }
                     const removeBannerBtn = target.closest("[data-remove-banner]");
@@ -4303,10 +4339,55 @@
                 });
                 document.getElementById("bannerUploadForm").addEventListener("submit", handleSaveBannerModal);
 
-                // Admin Panel listeners & Banner Drag-and-Drop Reordering
+                // Admin Panel listeners & Banner Reorder / Drag-and-Drop Delegation
                 const adminBannersListEl = document.getElementById("adminBannersList");
                 if (adminBannersListEl) {
+                    adminBannersListEl.addEventListener("click", async e => {
+                        const moveBtn = e.target.closest("[data-banner-move]");
+                        if (moveBtn) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (!isAdminSession()) return;
+                            const action = moveBtn.dataset.bannerMove;
+                            const idx = parseInt(moveBtn.dataset.bannerIndex, 10);
+                            if (Number.isFinite(idx)) {
+                                await moveAdminBannerByAction(idx, action);
+                            }
+                            return;
+                        }
+                        const removeBtn = e.target.closest("[data-remove-banner]");
+                        if (removeBtn) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (!isAdminSession()) return;
+                            const bannerId = removeBtn.dataset.removeBanner;
+                            const vendorId = removeBtn.dataset.bannerVendor;
+                            const ok = await mutateAndSync("Remove promo banner", () => {
+                                if (vendorId) {
+                                    const vendor = state.listings.find(v => String(v.id) === String(vendorId));
+                                    if (vendor) {
+                                        vendor.poster = null;
+                                        vendor.posterOrder = null;
+                                    }
+                                } else {
+                                    state.adminBanners = state.adminBanners.filter(b => String(b.id) !== String(bannerId));
+                                }
+                                normalizeBannerOrders();
+                            });
+                            if (ok) {
+                                state.currentHeroSlide = 0;
+                                renderAdminPanel();
+                                renderHeroCarousel();
+                                refreshIcons();
+                                showToast("Banner order updated", "info");
+                            }
+                        }
+                    });
                     adminBannersListEl.addEventListener("dragstart", e => {
+                        if (e.target.closest("button")) {
+                            e.preventDefault();
+                            return;
+                        }
                         if (!isAdminSession()) return;
                         const card = e.target.closest("[data-banner-card]");
                         if (!card) return;
@@ -4399,8 +4480,8 @@
                     saveState();
                 }
 
-                renderFeaturedSection();
-                renderListingsGrid();
+                renderHomeGrid();
+                applyListingsFilter();
 
                 const detailModalEl = document.getElementById("detailModal");
                 if (detailModalEl && !detailModalEl.classList.contains("hidden")) {
