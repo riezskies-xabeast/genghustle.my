@@ -69,7 +69,7 @@
     },
     "statusMode": "auto",
     "manualOverrideDate": null,
-    "posterOrder": 2
+    "posterOrder": 3
   },
   {
     "id": 1796225651588,
@@ -539,7 +539,7 @@
     },
     "statusMode": "auto",
     "manualOverrideDate": null,
-    "posterOrder": 3
+    "posterOrder": 2
   },
   {
     "id": "__gh_system_meta__",
@@ -560,6 +560,6 @@
         "order": 1
       }
     ],
-    "updatedAt": "2026-12-02T23:00:02.426Z"
+    "updatedAt": "2026-12-02T23:00:13.065Z"
   }
 ]
