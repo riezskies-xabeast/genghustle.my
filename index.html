@@ -145,8 +145,8 @@
     <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
     <div id="toastContainer" aria-live="polite" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ==================== TOP NAVIGATION HEADER (TWO-ROW CAROUSELL STYLE) ==================== -->
-    <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 transition-all w-full max-w-full overflow-x-hidden">
+    <!-- ==================== TOP NAVIGATION HEADER (SEAMLESS TWO-ROW CAROUSELL STYLE) ==================== -->
+    <header class="sticky top-0 z-40 glass-header transition-all w-full max-w-full overflow-x-hidden">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <!-- Row 1: Brand Logo & Action Controls -->
             <div class="flex items-center justify-between h-14 sm:h-16 gap-2 min-w-0">
@@ -188,43 +188,18 @@
                 </div>
             </div>
 
-            <!-- Row 2: Unified Search & Location Bar -->
-            <div class="pb-3 pt-1 border-t border-slate-200/60">
-                <!-- Desktop (>= 768px): Cohesive horizontal pill/bar -->
-                <form id="desktopSearchForm" class="hidden md:flex items-center w-full max-w-[1200px] mx-auto bg-white border border-slate-200 rounded-full shadow-sm hover:border-emerald-300 focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10 transition-all overflow-hidden p-1">
-                    <div class="relative flex-1 min-w-0 flex items-center">
-                        <i data-lucide="search" class="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none"></i>
-                        <input type="text" id="desktopSearchInput" placeholder="Search food, runner, carpool, service..." aria-label="Search listings" class="w-full pl-10 pr-3 h-10 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none">
+            <!-- Row 2: Unified Rectangular Rounded Search & Location Bar -->
+            <div class="pb-3.5 pt-1">
+                <!-- Desktop (>= 768px): Structured rectangular rounded box -->
+                <form id="desktopSearchForm" class="hidden md:flex items-center w-full max-w-[1200px] mx-auto shadow-sm focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10 transition-all overflow-hidden" style="height: 48px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 4px 5px;">
+                    <div class="relative flex-1 min-w-0 flex items-center h-full">
+                        <i data-lucide="search" class="absolute left-3 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                        <input type="text" id="desktopSearchInput" placeholder="Search food, runner, carpool, service..." aria-label="Search listings" class="w-full h-full pl-9 pr-3 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none">
                     </div>
-                    <span class="w-px h-6 bg-slate-200 flex-shrink-0" aria-hidden="true"></span>
-                    <select id="desktopBlockFilter" aria-label="Filter by location" class="px-3.5 h-10 bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer flex-shrink-0 max-w-[210px]">
-                        <option value="All">All Locations / Blocks</option>
-                        <option value="Block 1">Block 1</option>
-                        <option value="Block 2">Block 2</option>
-                        <option value="Block 3">Block 3</option>
-                        <option value="Block 4">Block 4</option>
-                        <option value="Block 5">Block 5</option>
-                        <option value="Block 6">Block 6</option>
-                        <option value="Block 7">Block 7</option>
-                        <option value="Block 8">Block 8</option>
-                        <option value="Block 9">Block 9</option>
-                        <option value="Block 10">Block 10</option>
-                        <option value="Block 11">Block 11</option>
-                        <option value="Cafe Mahallah">Cafe Mahallah</option>
-                    </select>
-                    <button type="submit" id="desktopSearchBtn" class="h-10 px-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center gap-1.5 flex-shrink-0 transition-opacity hover:opacity-95 active:scale-[0.98]" style="background-color: #059669;">
-                        Search
-                    </button>
-                </form>
-
-                <!-- Mobile (< 768px): Two stacked full-width rows -->
-                <form id="mobileSearchForm" class="md:hidden w-full flex flex-col gap-2 overflow-x-hidden">
-                    <div class="relative w-full min-w-0">
-                        <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
-                        <input type="text" id="mobileSearchInput" placeholder="Search food, runner, carpool, service..." aria-label="Search listings" class="w-full min-w-0 pl-9 pr-3 h-[42px] bg-slate-100 focus:bg-white rounded-xl border border-slate-200/80 focus:border-emerald-500 focus:outline-none text-base">
-                    </div>
-                    <div class="flex items-center gap-2 w-full min-w-0">
-                        <select id="mobileBlockFilter" aria-label="Filter by location" class="flex-1 min-w-0 px-3 h-[42px] bg-slate-100 font-bold text-slate-700 rounded-xl border border-slate-200/80 focus:border-emerald-500 focus:bg-white focus:outline-none text-base">
+                    <span class="flex-shrink-0 mx-1" style="width: 1px; height: 24px; background-color: #E2E8F0;" aria-hidden="true"></span>
+                    <div class="relative flex items-center flex-shrink-0 h-full pl-2.5 pr-1">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 flex-shrink-0 pointer-events-none"></i>
+                        <select id="desktopBlockFilter" aria-label="Filter by location" class="pl-1.5 pr-3 h-full bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer max-w-[200px]">
                             <option value="All">All Locations / Blocks</option>
                             <option value="Block 1">Block 1</option>
                             <option value="Block 2">Block 2</option>
@@ -239,7 +214,38 @@
                             <option value="Block 11">Block 11</option>
                             <option value="Cafe Mahallah">Cafe Mahallah</option>
                         </select>
-                        <button type="submit" id="mobileSearchBtn" class="px-5 h-[42px] rounded-xl text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0 transition-opacity hover:opacity-95 active:scale-[0.98]" style="background-color: #059669;">
+                    </div>
+                    <button type="submit" id="desktopSearchBtn" class="px-5 text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0 transition-opacity hover:opacity-95 active:scale-[0.98]" style="height: 38px; background-color: #059669; border-radius: 6px;">
+                        Search
+                    </button>
+                </form>
+
+                <!-- Mobile (< 768px): Two stacked full-width rectangular rounded rows -->
+                <form id="mobileSearchForm" class="md:hidden w-full flex flex-col gap-2 overflow-x-hidden">
+                    <div class="relative w-full min-w-0 flex items-center" style="height: 46px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px;">
+                        <i data-lucide="search" class="absolute left-3 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                        <input type="text" id="mobileSearchInput" placeholder="Search food, runner, carpool, service..." aria-label="Search listings" class="w-full h-full min-w-0 pl-9 pr-3 bg-transparent focus:outline-none text-base text-slate-800 placeholder:text-slate-400">
+                    </div>
+                    <div class="flex items-center gap-2 w-full min-w-0">
+                        <div class="relative flex-1 min-w-0 flex items-center pl-3 pr-1.5" style="height: 44px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px;">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 flex-shrink-0 pointer-events-none"></i>
+                            <select id="mobileBlockFilter" aria-label="Filter by location" class="w-full h-full min-w-0 pl-1.5 pr-1 bg-transparent font-bold text-slate-700 focus:outline-none text-base truncate">
+                                <option value="All">All Locations / Blocks</option>
+                                <option value="Block 1">Block 1</option>
+                                <option value="Block 2">Block 2</option>
+                                <option value="Block 3">Block 3</option>
+                                <option value="Block 4">Block 4</option>
+                                <option value="Block 5">Block 5</option>
+                                <option value="Block 6">Block 6</option>
+                                <option value="Block 7">Block 7</option>
+                                <option value="Block 8">Block 8</option>
+                                <option value="Block 9">Block 9</option>
+                                <option value="Block 10">Block 10</option>
+                                <option value="Block 11">Block 11</option>
+                                <option value="Cafe Mahallah">Cafe Mahallah</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="mobileSearchBtn" class="px-5 text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0 transition-opacity hover:opacity-95 active:scale-[0.98]" style="height: 44px; background-color: #059669; border-radius: 6px;">
                             Search
                         </button>
                     </div>
