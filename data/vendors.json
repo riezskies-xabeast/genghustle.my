@@ -108,7 +108,7 @@
         "stockQty": null
       }
     ],
-    "whatsapp_template": "Available for runner?",
+    "whatsapp_template": "Available for runner? {product_name}{price}{pricing_unit}{customer_notes}",
     "details": {
       "primaryItem": "Parcel",
       "rawPrice": "1.00",
@@ -610,6 +610,6 @@
         "order": 1
       }
     ],
-    "updatedAt": "2026-12-03T00:54:32.768Z"
+    "updatedAt": "2026-12-03T00:55:31.458Z"
   }
 ]
