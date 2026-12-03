@@ -1,5 +1,43 @@
 [
   {
+    "id": 1796256095393,
+    "name": "Earbuds for sale",
+    "category": "Pre-Loved",
+    "block": "Block 6",
+    "status": "Available",
+    "statusMode": "auto",
+    "manualOverrideDate": null,
+    "schedule": "Mon, Tue, Wed, Thu, Fri, Sat, Sun • 08:00 - 22:00",
+    "schedule_config": {
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "openTime": "08:00",
+      "closeTime": "22:00"
+    },
+    "phone": "60193446352",
+    "pin": "1234",
+    "logo": "",
+    "poster": null,
+    "products": [],
+    "whatsapp_template": "Hi {business_name}, I would like to order {product_name} ({price} {pricing_unit}). Notes: {customer_notes}",
+    "posterOrder": null,
+    "details": {
+      "primaryItem": "Catalog Being Updated",
+      "rawPrice": "0.00",
+      "unit": "Skip",
+      "customUnit": "",
+      "formattedPrice": "View Menu",
+      "extraInfo": "Block 6"
+    }
+  },
+  {
     "id": 1796250962212,
     "name": "DEX RUNNER",
     "category": "Runners",
@@ -560,6 +598,6 @@
         "order": 1
       }
     ],
-    "updatedAt": "2026-12-02T23:00:13.065Z"
+    "updatedAt": "2026-12-03T00:01:35.420Z"
   }
 ]
